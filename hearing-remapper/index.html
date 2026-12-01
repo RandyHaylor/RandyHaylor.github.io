@@ -100,8 +100,9 @@ footer p{max-width:80ch}
 <header class="hero">
   <div class="wrap hero-grid">
     <span class="eyebrow">Hearing Range Remapper · alpha 0.1.27 · runs in your browser</span>
-    <h1>Hear the <span class="b">bass</span> and the <span class="t">shimmer</span> your ears stopped catching.</h1>
-    <p class="lede">A quick band-by-band hearing check maps where your hearing drops off. The app then moves the sound you're missing into the range you still hear well, and lets you tune it while the music plays.</p>
+    <h1>Hear the <span class="b">whole</span> song again, <span class="t">every part</span> of it.</h1>
+    <p class="lede">Hearing loss doesn't just dull music. It can take whole parts away. Modern mixing and mastering push hi-hats, egg shakers, cymbals and high vocal harmonies into the top of the spectrum, and with high-frequency loss they can vanish completely. Bass lines and kick drums can disappear the same way at the bottom.</p>
+    <p class="lede">A quick band-by-band hearing check maps where your hearing drops off. The app then moves that missing content into the range you still hear well, and lets you tune it while the music plays.</p>
     <div class="axis">
       <span><i class="dot" style="background:var(--lost)"></i>Can't hear</span>
       <span><i class="dot" style="background:var(--bass)"></i>Faintly</span>
@@ -127,7 +128,7 @@ footer p{max-width:80ch}
     <div class="journey">
       <div class="stop"><span class="eyebrow">1 · Check</span><h3>Rate each band</h3><p>Play pink-noise bands from 31 Hz to 16 kHz and mark each Clearly, Faintly or Can't hear. The profile sets your low and high cutoffs.</p></div>
       <div class="stop"><span class="eyebrow">2 · Bass</span><h3>Lost bass becomes overtones</h3><p>Bass below your low cutoff is re-voiced as its ×2 to ×6 harmonics, which you can hear, so your brain still hears the low note.</p></div>
-      <div class="stop"><span class="eyebrow">3 · Treble</span><h3>Lost treble moves down</h3><p>Two High slots split the lost treble: octaves keep the notes in tune, and frequency compression packs the airy top end under your cutoff.</p></div>
+      <div class="stop"><span class="eyebrow">3 · Treble</span><h3>Lost treble moves down</h3><p>Hi-hats, shakers and high harmonies come back. Two High slots split the lost treble: octaves keep the notes in tune, and frequency compression packs the very top under your cutoff.</p></div>
       <div class="stop"><span class="eyebrow">4 · Listen</span><h3>A/B, tune, export</h3><p>Switch between original and processed with a 15 ms crossfade at matched loudness, tune by ear, then save the song as an MP3.</p></div>
     </div>
   </div>
@@ -156,11 +157,11 @@ footer p{max-width:80ch}
   <div class="wrap feature flip">
     <div class="copy">
       <span class="eyebrow">New · two High slots</span>
-      <h2>Keep the notes in tune. Squeeze only the sparkle.</h2>
+      <h2>Keep the notes in tune. Bring back what was gone.</h2>
       <p>The lost treble is split at an adjustable point (6 kHz by default). Each side gets its own algorithm and on/off switch.</p>
       <ul>
         <li><strong>Lower slot: Highest octave per band.</strong> Each band drops by the fewest octaves (÷2, ÷4, ÷8…) that fit under your cutoff, so harmonies stay musical. Each band has its own level.</li>
-        <li><strong>Upper slot: Frequency compression.</strong> Cymbals, breath and "s" sounds are squeezed into the top of your hearing range.</li>
+        <li><strong>Upper slot: Frequency compression.</strong> Hi-hats, cymbals, shakers, breath and "s" sounds are squeezed into the top of your hearing range, so they're there again instead of missing.</li>
         <li><strong>Drag it on the diagram:</strong> box edges set the ratio and offset, and box corners set a sloped gain from −12 to +12 dB.</li>
       </ul>
       <div class="formula">f<sub>out</sub> = (cutoff ÷ 2<sup>offset</sup>) · (f ÷ top)<sup>1/ratio</sup><br><span style="color:var(--muted)">ratio 2 → every 2 source octaves land in 1</span></div>
