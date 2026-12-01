@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Hearing Range Remapper: a browser app that moves the bass and treble you can no longer hear into the range you still hear well.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Hearing Range Remapper</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a frequency-axis poster. Hero = the live diagram; then the signal's journey left-to-right as four stops; then the panels as a contact sheet. */
+:root{
+  --bg:#f3f6fa; --surface:#ffffff; --ink:#0f1a2a; --muted:#536176; --line:#d6dde8;
+  --heard:#1f8a3c; --bass:#c8641a; --treble:#1593b0; --accent:#0b63ce; --lost:#c62032;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b111b; --surface:#131c2a; --ink:#e8eef7; --muted:#9aa8bc; --line:#26344a;
+  --heard:#4cc06b; --bass:#ee8a3c; --treble:#3cc3e0; --accent:#5b9dff; --lost:#ff5b6b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b111b; --surface:#131c2a; --ink:#e8eef7; --muted:#9aa8bc; --line:#26344a;
+  --heard:#4cc06b; --bass:#ee8a3c; --treble:#3cc3e0; --accent:#5b9dff; --lost:#ff5b6b; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1rem;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{padding-block:3.5rem}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05;letter-spacing:-.01em}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);font-weight:800}
+h2{font-size:clamp(1.6rem,3.4vw,2.4rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0;max-width:62ch}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--mono)}
+img{display:block;max-width:100%;height:auto}
+
+/* hero */
+.hero{padding-block:3rem 1.5rem}
+.hero-grid{display:grid;gap:1.6rem}
+.hero h1 .b{color:var(--bass)} .hero h1 .t{color:var(--treble)}
+.lede{font-size:1.15rem;color:var(--muted)}
+.axis{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+.axis span{display:inline-flex;align-items:center;gap:.45rem}
+.dot{width:.7rem;height:.7rem;border-radius:50%;display:inline-block}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(8px,1.6vw,18px);box-shadow:0 18px 50px -30px rgba(10,30,60,.45)}
+.stage figcaption{font-family:var(--mono);font-size:.78rem;color:var(--muted);padding:.6rem .2rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-family:var(--mono);font-size:.8rem;margin-top:.7rem}
+.swatch{display:inline-block;width:1.4rem;height:.35rem;border-radius:2px;vertical-align:middle;margin-right:.4rem}
+
+/* journey */
+.journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:2rem}
+.stop{display:flex;flex-direction:column;gap:.6rem;padding:1.1rem;border-top:3px solid var(--line);background:var(--surface);border-radius:0 0 10px 10px;min-width:0}
+.stop .eyebrow{color:var(--ink)}
+.stop:nth-child(1){border-color:var(--lost)} .stop:nth-child(2){border-color:var(--bass)}
+.stop:nth-child(3){border-color:var(--treble)} .stop:nth-child(4){border-color:var(--heard)}
+.stop p{font-size:.95rem;color:var(--muted)}
+
+/* split feature rows */
+.feature{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2.2rem;align-items:center}
+.feature.flip{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
+.feature.flip .copy{order:2}
+.copy{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.copy ul{margin:0;padding-left:1.1rem;display:grid;gap:.4rem;color:var(--muted)}
+.copy li strong{color:var(--ink);font-weight:600}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.shot.tall{max-height:560px;overflow-y:auto}
+.formula{font-family:var(--mono);font-size:.9rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;overflow-x:auto}
+
+/* contact sheet */
+.sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.6rem}
+.sheet figure{margin:0;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.sheet .frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);aspect-ratio:4/3}
+.sheet .frame img{width:100%;height:100%;object-fit:cover;object-position:top}
+.sheet figcaption{font-size:.88rem;color:var(--muted)}
+.sheet figcaption b{color:var(--ink);font-weight:600}
+
+.facts{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
+.chip{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.35rem .8rem}
+footer{padding-block:2.5rem 3rem;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+footer p{max-width:80ch}
+
+.img-dark{display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .img-light{display:none} :root:not([data-theme="light"]) .img-dark{display:block}}
+:root[data-theme="dark"] .img-light{display:none} :root[data-theme="dark"] .img-dark{display:block}
+
+@media (max-width:860px){
+  .journey{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feature,.feature.flip{grid-template-columns:minmax(0,1fr)}
+  .feature.flip .copy{order:0}
+  .sheet{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){.journey,.sheet{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <span class="eyebrow">Hearing Range Remapper · alpha 0.1.27 · runs in your browser</span>
+    <h1>Hear the <span class="b">bass</span> and the <span class="t">shimmer</span> your ears stopped catching.</h1>
+    <p class="lede">A quick band-by-band hearing check maps where your hearing drops off. The app then moves the sound you're missing into the range you still hear well, and lets you tune it while the music plays.</p>
+    <div class="axis">
+      <span><i class="dot" style="background:var(--lost)"></i>Can't hear</span>
+      <span><i class="dot" style="background:var(--bass)"></i>Faintly</span>
+      <span><i class="dot" style="background:var(--heard)"></i>Clearly</span>
+    </div>
+    <figure class="stage" style="margin:0">
+      <img src="diagram-live.gif" width="900" alt="The Listen and tune diagram animating with music: the blue music spectrum, the orange bass-correction spectrum and the light-blue treble-correction spectrum moving and overlapping inside the 'heard well' zone.">
+      <div class="legend">
+        <span><i class="swatch" style="background:#6aa6e6"></i>the music</span>
+        <span><i class="swatch" style="background:var(--bass)"></i>restored bass (as overtones)</span>
+        <span><i class="swatch" style="background:var(--treble)"></i>restored treble (moved down)</span>
+        <span><i class="swatch" style="background:var(--heard);opacity:.5"></i>your "heard well" range</span>
+      </div>
+      <figcaption>Live capture: the built-in Beethoven 5 sample playing through a profile with loss below ~177 Hz and above ~3.5 kHz.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">How it works, low to high</span>
+    <h2 style="margin-top:.5rem">Four steps from the hearing check to your own MP3.</h2>
+    <div class="journey">
+      <div class="stop"><span class="eyebrow">1 · Check</span><h3>Rate each band</h3><p>Play pink-noise bands from 31 Hz to 16 kHz and mark each Clearly, Faintly or Can't hear. The profile sets your low and high cutoffs.</p></div>
+      <div class="stop"><span class="eyebrow">2 · Bass</span><h3>Lost bass becomes overtones</h3><p>Bass below your low cutoff is re-voiced as its ×2 to ×6 harmonics, which you can hear, so your brain still hears the low note.</p></div>
+      <div class="stop"><span class="eyebrow">3 · Treble</span><h3>Lost treble moves down</h3><p>Two High slots split the lost treble: octaves keep the notes in tune, and frequency compression packs the airy top end under your cutoff.</p></div>
+      <div class="stop"><span class="eyebrow">4 · Listen</span><h3>A/B, tune, export</h3><p>Switch between original and processed with a 15 ms crossfade at matched loudness, tune by ear, then save the song as an MP3.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap feature">
+    <div class="copy">
+      <span class="eyebrow">See every correction as it plays</span>
+      <h2>Three spectra on one map of your hearing.</h2>
+      <p>The diagram's axis is your hearing: hatched where it's lost, green where it's heard well. Behind it, three live analyzers show the music and each correction landing where you can hear it.</p>
+      <ul>
+        <li><strong>Drag the cutoffs</strong> and the whole map, bands and landing zones follow.</li>
+        <li><strong>Orange arrows</strong> show each bass harmonic, ×2 to ×6, each with its own level and power button.</li>
+        <li><strong>Treble bars and boxes</strong> show exactly where each slice of lost treble lands.</li>
+      </ul>
+    </div>
+    <figure class="shot" style="margin:0">
+      <img class="img-light" src="diagram-spectrum.png" width="1592" height="568" alt="Still of the diagram with the music, bass-correction and treble-correction spectra overlapping.">
+      <img class="img-dark" src="diagram-spectrum-dark.png" width="1592" height="568" alt="Dark-mode still of the diagram with the three overlapping spectra.">
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap feature flip">
+    <div class="copy">
+      <span class="eyebrow">New · two High slots</span>
+      <h2>Keep the notes in tune. Squeeze only the sparkle.</h2>
+      <p>The lost treble is split at an adjustable point (6 kHz by default). Each side gets its own algorithm and on/off switch.</p>
+      <ul>
+        <li><strong>Lower slot: Highest octave per band.</strong> Each band drops by the fewest octaves (÷2, ÷4, ÷8…) that fit under your cutoff, so harmonies stay musical. Each band has its own level.</li>
+        <li><strong>Upper slot: Frequency compression.</strong> Cymbals, breath and "s" sounds are squeezed into the top of your hearing range.</li>
+        <li><strong>Drag it on the diagram:</strong> box edges set the ratio and offset, and box corners set a sloped gain from −12 to +12 dB.</li>
+      </ul>
+      <div class="formula">f<sub>out</sub> = (cutoff ÷ 2<sup>offset</sup>) · (f ÷ top)<sup>1/ratio</sup><br><span style="color:var(--muted)">ratio 2 → every 2 source octaves land in 1</span></div>
+    </div>
+    <figure class="shot" style="margin:0">
+      <img src="diagram-drag-cutoff.gif" width="900" alt="Animated capture of dragging the high cutoff on the diagram: the treble slots, octave bars and compression box move with it.">
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Every control, one page each</span>
+    <h2 style="margin-top:.5rem">Built like an audio tool, not a settings form.</h2>
+    <div class="sheet">
+      <figure><div class="frame"><img src="hearing-check.png" alt="Hearing check table with bands rated Clearly, Faintly and Can't hear, and boost sliders on the faint bands." loading="lazy"></div><figcaption><b>Hearing check.</b> 5 to 30 bands, a boost slider for every faint band, and a Widex-style one-click profile.</figcaption></figure>
+      <figure><div class="frame"><img src="high-tab.png" alt="High correction panel with the split slider and the lower and upper slot cards." loading="lazy"></div><figcaption><b>High correction.</b> Split, two slots, de-esser, compressor and limiter in one panel.</figcaption></figure>
+      <figure><div class="frame"><img src="low-tab.png" alt="Low correction panel with harmonic transposition and the ×2 to ×6 rows." loading="lazy"></div><figcaption><b>Low correction.</b> Harmonic transposition or waveshaper algorithms, with ×2 to ×6 levels.</figcaption></figure>
+      <figure><div class="frame"><img src="compressor.png" alt="Compressor with five knobs, a transfer curve with a live dot and a gain-reduction readout." loading="lazy"></div><figcaption><b>Compressors.</b> Knobs, a live transfer curve and "Detect best levels" presets on each correction.</figcaption></figure>
+      <figure><div class="frame"><img src="tone-eq.png" alt="Three-band tone EQ graph over the live spectrum." loading="lazy"></div><figcaption><b>Tone EQ.</b> Three draggable bands over the live spectrum, plus presets.</figcaption></figure>
+      <figure><div class="frame"><img class="img-light" src="full-page.png" alt="Full Listen and tune page." loading="lazy"><img class="img-dark" src="full-page-dark.png" alt="Full Listen and tune page in dark mode." loading="lazy"></div><figcaption><b>Light and dark.</b> The full Listen &amp; tune page, with Apply, Revert and per-setting reset.</figcaption></figure>
+    </div>
+    <div class="facts">
+      <span class="chip">Nothing uploaded · all processing in your browser</span>
+      <span class="chip">Your own songs · MP3 export</span>
+      <span class="chip">Hearing-loss simulation for listeners with normal hearing</span>
+      <span class="chip">Guided wizard · profile save/load</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Hearing Range Remapper is a listening tool for enjoying music with hearing loss. It is not a medical device or a hearing test. Screens shown are alpha 0.1.27 at the default High settings, captured in Chrome, using the built-in orchestra sample (Beethoven's 5th, Musopen, public domain).</p>
+  </div>
+</footer>
+
+</body>
+</html>
