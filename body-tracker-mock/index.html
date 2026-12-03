@@ -157,6 +157,11 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .toast.show{opacity:1}
 .card.item{padding:12px 14px;border-bottom:0}
 button.dd{cursor:pointer}
+.ddwrap{position:relative}
+.ddmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:5;display:grid;min-width:150px;padding:4px;border-radius:12px}
+.ddmenu button{display:flex;gap:6px;align-items:center;text-align:left;font-size:13px;padding:8px 10px;border-radius:9px;color:var(--ink)}
+.ddmenu button.on{font-weight:650;background:var(--well)}
+.ddmenu .ck{width:12px;color:var(--accent,#7b4fc4)}
 </style>
 </head>
 <body>
@@ -320,7 +325,8 @@ function newSymptom(){
     const ctl = it.dial ? `<div class="dial">${Array.from({length:11},(_,i)=>`<button class="${v===i?'on':''}" data-pick="${it.k}" data-val="${i}">${i}</button>`).join('')}</div>`
       : it.temp ? `<button class="chip" data-toast="Enter a temperature on the secure number pad">${v!=null?v+' °C':'Enter °C'}</button>`
       : `<div class="seg acc">${it.opts.map(o=>`<button class="${v===o?'on':''}" data-pick="${it.k}" data-val="${o}">${o}</button>`).join('')}</div>`;
-    items += `<div class="card mat item"><div class="row"><span class="iname">${it.n}</span>${it.topic?'<span class="small">· your topic</span>':''}<span class="sp"></span><button class="dd" data-timing="${it.k}">${tm} ▾</button></div>${ctl}${it.topic?'<div class="small">Saves to your Headache topic, not to the cycle.</div>':''}</div>`;
+    const menu = S.openDD===it.k ? `<div class="ddmenu mat" role="listbox">${TIMINGS.map(o=>`<button role="option" aria-selected="${o===tm}" class="${o===tm?'on':''}" data-tpick="${it.k}" data-val="${o}"><span class="ck">${o===tm?'✓':''}</span>${o}</button>`).join('')}</div>` : '';
+    items += `<div class="card mat item"><div class="row"><span class="iname">${it.n}</span>${it.topic?'<span class="small">· your topic</span>':''}<span class="sp"></span><span class="ddwrap"><button class="dd" data-timing="${it.k}" aria-haspopup="listbox" aria-expanded="${S.openDD===it.k}">${tm} ▾</button>${menu}</span></div>${ctl}${it.topic?'<div class="small">Saves to your Headache topic, not to the cycle.</div>':''}</div>`;
   });
   return `<div class="screen">
     <div class="head"><button class="circ mat lft" data-go="cycleback" aria-label="Close">✕</button>${ed?'Edit symptoms':'New symptoms'}</div>
@@ -369,7 +375,7 @@ phone.addEventListener('click', e => {
   if (d.go){
     if (d.go==='settings'){ backTo = S.screen; go('settings'); return; }
     if (d.go==='back'){ go(backTo); return; }
-    if (d.go==='new'){ backTo = S.screen; S.edit=null; S.form={}; S.timing={}; go('new'); return; }
+    if (d.go==='new'){ backTo = S.screen; S.edit=null; S.form={}; S.timing={}; S.openDD=null; go('new'); return; }
     if (d.go==='cycleback'){ go(backTo==='new'?'cycle':backTo); return; }
     if (d.go==='cycle'){ go('cycle', {tab:'cycle', ph:1}); return; }
     go(d.go); return;
@@ -380,7 +386,8 @@ phone.addEventListener('click', e => {
   if (d.ph){ S.ph = Math.max(0, Math.min(phases.length-1, S.ph + (+d.ph))); render(); return; }
   if (d.edit){ backTo='cycle'; S.edit = Object.assign({k:+d.edit}, phases[S.ph].items[+d.edit]); go('new'); return; }
   if (d.pick){ const it = NS_ITEMS.find(x=>x.k===d.pick); const val = it.dial ? +d.val : d.val; S.form[d.pick] = S.form[d.pick]===val ? undefined : val; render(); return; }
-  if (d.timing){ const cur = S.timing[d.timing] || 'General'; S.timing[d.timing] = TIMINGS[(TIMINGS.indexOf(cur)+1)%3]; render(); return; }
+  if (d.timing){ S.openDD = S.openDD===d.timing ? null : d.timing; render(); return; }
+  if (d.tpick){ S.timing[d.tpick] = d.val; S.openDD = null; render(); return; }
   if (d.mode){ S.mode = d.mode; render(); return; }
   if (d.fmt){ S.fmt = d.fmt; render(); return; }
   if (d.calc){ S.popup = true; render(); return; }
