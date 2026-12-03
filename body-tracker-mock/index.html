@@ -158,6 +158,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .card.item{padding:12px 14px;border-bottom:0}
 button.dd{cursor:pointer}
 .ddwrap{position:relative}
+.ddlbl{font-size:11.5px;color:var(--muted);margin-right:6px}
 .ddmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:5;display:grid;min-width:150px;padding:4px;border-radius:12px}
 .ddmenu button{display:flex;gap:6px;align-items:center;text-align:left;font-size:13px;padding:8px 10px;border-radius:9px;color:var(--ink)}
 .ddmenu button.on{font-weight:650;background:var(--well)}
@@ -326,7 +327,7 @@ function newSymptom(){
       : it.temp ? `<button class="chip" data-toast="Enter a temperature on the secure number pad">${v!=null?v+' °C':'Enter °C'}</button>`
       : `<div class="seg acc">${it.opts.map(o=>`<button class="${v===o?'on':''}" data-pick="${it.k}" data-val="${o}">${o}</button>`).join('')}</div>`;
     const menu = S.openDD===it.k ? `<div class="ddmenu mat" role="listbox">${TIMINGS.map(o=>`<button role="option" aria-selected="${o===tm}" class="${o===tm?'on':''}" data-tpick="${it.k}" data-val="${o}"><span class="ck">${o===tm?'✓':''}</span>${o}</button>`).join('')}</div>` : '';
-    items += `<div class="card mat item"><div class="row"><span class="iname">${it.n}</span>${it.topic?'<span class="small">· your topic</span>':''}<span class="sp"></span><span class="ddwrap"><button class="dd" data-timing="${it.k}" aria-haspopup="listbox" aria-expanded="${S.openDD===it.k}">${tm} ▾</button>${menu}</span></div>${ctl}${it.topic?'<div class="small">Saves to your Headache topic, not to the cycle.</div>':''}</div>`;
+    items += `<div class="card mat item"><div class="row"><span class="iname">${it.n}</span>${it.topic?'<span class="small">· your topic</span>':''}<span class="sp"></span><span class="ddlbl">Duration</span><span class="ddwrap"><button class="dd" data-timing="${it.k}" aria-haspopup="listbox" aria-expanded="${S.openDD===it.k}">${tm} ▾</button>${menu}</span></div>${ctl}${it.topic?'<div class="small">Saves to your Headache topic, not to the cycle.</div>':''}</div>`;
   });
   return `<div class="screen">
     <div class="head"><button class="circ mat lft" data-go="cycleback" aria-label="Close">✕</button>${ed?'Edit symptoms':'New symptoms'}</div>
