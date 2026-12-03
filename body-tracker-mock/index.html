@@ -155,6 +155,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pop{border-radius:14px;padding:12px}
 .toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(20,20,26,.92);color:#fff;font-size:12.5px;padding:8px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:80%;text-align:center;z-index:10}
 .toast.show{opacity:1}
+.card.item{padding:12px 14px;border-bottom:0}
+button.dd{cursor:pointer}
 </style>
 </head>
 <body>
@@ -191,7 +193,7 @@ const phaseAvg = {
 const S = {screen:'home', tab:'cycle', sub:'stats', ph:1, phTab:'menstrual', mode:'auto', pred:true, popup:false,
   items:{flow:true, spotting:true, cramp:true, lh:false, mucus:false, temp:false, headache:true},
   rep:{phases:true, flow:true, cramp:true, headache:true, joint:true}, fmt:'pdf', edit:null,
-  form:{flow:'medium', spotting:false, cramp:6, headache:true}};
+  form:{}, timing:{}};
 const phone = document.getElementById('phone');
 let toastT;
 function toast(msg){ let t = phone.querySelector('.toast'); if(!t){ t = document.createElement('div'); t.className='toast'; phone.append(t);} t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 1800); }
@@ -204,7 +206,7 @@ function home(){
   <div class="grid2">
     <div class="widget mat">
       <div class="wtitle">${W}<span class="sp"></span><span class="chip">Day ${TODAY}</span><span class="pill est" style="--c:var(--follic)">Follicular</span>${S.pred?'<span class="chip">Next ~Dec 24</span>':''}</div>
-      <div class="wbtns"><button class="btn gear" data-go="settings" aria-label="Settings">⚙</button><button class="btn" data-go="cycle">Overview</button><button class="btn primary" data-go="new">New symptom</button></div>
+      <div class="wbtns"><button class="btn gear" data-go="settings" aria-label="Settings">⚙</button><button class="btn" data-go="cycle">Overview</button><button class="btn primary" data-go="new">New symptoms</button></div>
     </div>
     ${[['Migraine','#9b59b6'],['Mood','#27ae60'],['Headache','#2f7fa8'],['Back Pain','#d0782f']].map(([n,c])=>`<div class="bubcell"><button class="bub" style="--c:${c}" data-toast="${n}: opens its normal topic entry (not part of this demo)">${n}</button></div>`).join('')}
   </div></div>`;
@@ -233,7 +235,7 @@ function cycleTab(){
   } else {
     html += `<div class="symp"><span class="lbl">Symptoms <i>(tap items to edit)</i></span>${p.items.length?p.items.map((it,k)=>`<button class="itm mat" data-edit="${k}"><span><b>${it.n}</b>${it.v?' · '+it.v:''}</span><span class="small">${it.t}</span><span class="small">›</span></button>`).join(''):'<div class="small" style="padding:6px 2px">No symptoms yet.</div>'}</div>`;
   }
-  return {body:html, foot:`<button class="btn primary big" data-go="new" ${fut?'disabled':''}>+ Add symptom</button>${phaseBar(S.ph)}`};
+  return {body:html, foot:`<button class="btn primary big" data-go="new" ${fut?'disabled':''}>+ Add symptoms</button>${phaseBar(S.ph)}`};
 }
 
 function calendarTab(){
@@ -300,26 +302,34 @@ function myCycle(){
   </div>`;
 }
 
+const NS_ITEMS = [
+  {k:'flow', n:'Flow', opts:['None','Light','Medium','Heavy']},
+  {k:'spotting', n:'Spotting', opts:['No','Yes']},
+  {k:'cramp', n:'Menstrual cramp', dial:true},
+  {k:'lh', n:'Ovulation test', opts:['Negative','Positive']},
+  {k:'mucus', n:'Cervical mucus', opts:['Dry','Creamy','Egg-white']},
+  {k:'temp', n:'Temperature', temp:true},
+  {k:'headache', n:'Headache', topic:true, opts:['No','Yes']}
+];
+const TIMINGS = ['General','Specific time','Time range'];
 function newSymptom(){
   const f = S.form, ed = S.edit;
-  const dial = `<div class="dial">${Array.from({length:11},(_,i)=>`<button class="${f.cramp===i?'on':''}" data-cramp="${i}">${i}</button>`).join('')}</div>`;
   let items = '';
-  if (S.items.flow) items += `<div class="item"><div class="row"><span class="iname">Flow</span><span class="sp"></span><span class="dd">General ▾</span></div><div class="seg acc">${['none','light','medium','heavy'].map(v=>`<button class="${f.flow===v?'on':''}" data-flow="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>`;
-  if (S.items.spotting) items += `<div class="item"><div class="row"><span class="iname">Spotting</span><span class="sp"></span>${sw(f.spotting,'form.spotting')}</div></div>`;
-  if (S.items.cramp) items += `<div class="item"><div class="row"><span class="iname">Menstrual cramp</span><span class="sp"></span><span class="dd">Specific time · 8:30 ▾</span></div>${dial}</div>`;
-  if (S.items.lh) items += `<div class="item"><div class="row"><span class="iname">Ovulation test</span><span class="sp"></span><div class="seg"><button class="on">Negative</button><button>Positive</button></div></div></div>`;
-  if (S.items.mucus) items += `<div class="item"><div class="row"><span class="iname">Cervical mucus</span></div><div class="seg"><button>Dry</button><button class="on">Creamy</button><button>Egg-white</button></div></div>`;
-  if (S.items.temp) items += `<div class="item"><div class="row"><span class="iname">Temperature</span><span class="sp"></span><span class="chip">36.45 °C</span></div></div>`;
-  if (S.items.headache) items += `<div class="item"><div class="row"><span class="iname">Headache</span><span class="small">· your topic</span><span class="sp"></span>${sw(f.headache,'form.headache')}</div><div class="small">Saves to your Headache topic, not to the cycle.</div></div>`;
+  NS_ITEMS.filter(it=>S.items[it.k]).forEach(it=>{
+    const v = f[it.k], tm = S.timing[it.k] || 'General';
+    const ctl = it.dial ? `<div class="dial">${Array.from({length:11},(_,i)=>`<button class="${v===i?'on':''}" data-pick="${it.k}" data-val="${i}">${i}</button>`).join('')}</div>`
+      : it.temp ? `<button class="chip" data-toast="Enter a temperature on the secure number pad">${v!=null?v+' °C':'Enter °C'}</button>`
+      : `<div class="seg acc">${it.opts.map(o=>`<button class="${v===o?'on':''}" data-pick="${it.k}" data-val="${o}">${o}</button>`).join('')}</div>`;
+    items += `<div class="card mat item"><div class="row"><span class="iname">${it.n}</span>${it.topic?'<span class="small">· your topic</span>':''}<span class="sp"></span><button class="dd" data-timing="${it.k}">${tm} ▾</button></div>${ctl}${it.topic?'<div class="small">Saves to your Headache topic, not to the cycle.</div>':''}</div>`;
+  });
   return `<div class="screen">
-    <div class="head"><button class="circ mat lft" data-go="cycleback" aria-label="Close">✕</button>${ed?'Edit symptom':'New symptom'}</div>
+    <div class="head"><button class="circ mat lft" data-go="cycleback" aria-label="Close">✕</button>${ed?'Edit symptoms':'New symptoms'}</div>
     <div class="body">
       <div class="card mat">
         <div class="row"><span class="lbl">When</span><span class="sp"></span><button class="chip" data-toast="Pick a date and time">${ed?ed.t:'Now · Dec 6, 9:40 AM'} ▾</button></div>
         <div class="row"><span class="lbl">Phase</span><span class="sp"></span><span class="chip">Day ${TODAY}</span><span class="pill est" style="--c:var(--follic)">Follicular</span><span class="estm">*estimated</span></div>
       </div>
-      <div class="card mat" style="gap:0">${ed?`<div class="item"><div class="row"><span class="iname">${ed.n}</span><span class="sp"></span><span class="dd">${ed.t==='Whole phase'?'General':'Specific time'} ▾</span></div><div class="small">Editing this entry${ed.v?' · current value: '+ed.v:''}</div></div>`:items}
-        ${ed?'':`<div class="item"><button class="small" style="text-align:left" data-toast="Choose another item or one of your topics">+ Add item</button></div>`}</div>
+      ${ed?`<div class="card mat item"><div class="row"><span class="iname">${ed.n}</span><span class="sp"></span><span class="dd">${ed.t==='Whole phase'?'General':'Specific time'} ▾</span></div><div class="small">Editing this entry${ed.v?' · current value: '+ed.v:''}</div></div>`:`<div class="small">Tap only what you want to report. Nothing is selected until you choose it.</div>${items}<button class="btn sm" data-toast="Choose another item or one of your topics">+ Add item</button>`}
     </div>
     <div class="foot" style="grid-template-columns:1fr 1.4fr">${ed?'<button class="btn" data-del="1">Delete</button>':'<button class="btn" data-go="cycleback">Cancel</button>'}<button class="btn primary" data-save="1">Save</button></div>
   </div>`;
@@ -337,7 +347,7 @@ function settings(){
         <button class="btn sm" data-calc="1">Calculate now</button>
         ${S.popup?`<div class="pop mat"><div style="font-weight:650;font-size:13px">We’ve detected this:</div><div class="small">Cycle length 28.7 days · Luteal ~13 days</div><div style="font-size:13px;margin-top:4px">Do you want to apply?</div><div class="row" style="margin-top:8px"><span class="sp"></span><button class="btn sm" data-pop="no">No</button><button class="btn sm primary" data-pop="yes">Yes</button></div></div>`:''}
       </div>
-      <div class="card mat" style="gap:0"><span class="lbl" style="padding-bottom:4px">Items on New symptom</span>
+      <div class="card mat" style="gap:0"><span class="lbl" style="padding-bottom:4px">Items on New symptoms</span>
         ${[['flow','Flow'],['spotting','Spotting'],['cramp','Menstrual cramp'],['lh','Ovulation test'],['mucus','Cervical mucus'],['temp','Temperature'],['headache','Headache <span class="small">· your topic</span>']].map(([k,n])=>`<div class="srow">${n}<span class="sp"></span>${sw(S.items[k],'items.'+k)}</div>`).join('')}
         <div class="srow"><button class="small" data-toast="Pick one of your topics to add">+ Add one of your topics</button></div>
       </div>
@@ -359,7 +369,7 @@ phone.addEventListener('click', e => {
   if (d.go){
     if (d.go==='settings'){ backTo = S.screen; go('settings'); return; }
     if (d.go==='back'){ go(backTo); return; }
-    if (d.go==='new'){ backTo = S.screen; S.edit=null; S.form={flow:'medium',spotting:false,cramp:6,headache:true}; go('new'); return; }
+    if (d.go==='new'){ backTo = S.screen; S.edit=null; S.form={}; S.timing={}; go('new'); return; }
     if (d.go==='cycleback'){ go(backTo==='new'?'cycle':backTo); return; }
     if (d.go==='cycle'){ go('cycle', {tab:'cycle', ph:1}); return; }
     go(d.go); return;
@@ -369,8 +379,8 @@ phone.addEventListener('click', e => {
   if (d.phtab){ S.phTab = d.phtab; render(); return; }
   if (d.ph){ S.ph = Math.max(0, Math.min(phases.length-1, S.ph + (+d.ph))); render(); return; }
   if (d.edit){ backTo='cycle'; S.edit = Object.assign({k:+d.edit}, phases[S.ph].items[+d.edit]); go('new'); return; }
-  if (d.flow){ S.form.flow = d.flow; render(); return; }
-  if (d.cramp){ S.form.cramp = +d.cramp; render(); return; }
+  if (d.pick){ const it = NS_ITEMS.find(x=>x.k===d.pick); const val = it.dial ? +d.val : d.val; S.form[d.pick] = S.form[d.pick]===val ? undefined : val; render(); return; }
+  if (d.timing){ const cur = S.timing[d.timing] || 'General'; S.timing[d.timing] = TIMINGS[(TIMINGS.indexOf(cur)+1)%3]; render(); return; }
   if (d.mode){ S.mode = d.mode; render(); return; }
   if (d.fmt){ S.fmt = d.fmt; render(); return; }
   if (d.calc){ S.popup = true; render(); return; }
@@ -382,12 +392,11 @@ phone.addEventListener('click', e => {
   if (d.save){
     const list = phases[S.ph].state==='future' ? phases[1].items : phases[S.ph].items;
     if (!S.edit){
-      const f = S.form, now = 'Dec 6, 9:40 AM';
-      if (S.items.flow && f.flow!=='none') list.unshift({n:'Flow', v:f.flow, t:'Whole phase'});
-      if (S.items.spotting && f.spotting) list.unshift({n:'Spotting', v:'', t:now});
-      if (S.items.cramp) list.unshift({n:'Menstrual cramp', v:String(f.cramp), t:now});
-      if (S.items.headache && f.headache) list.unshift({n:'Headache', v:'', t:now});
-      toast('Saved');
+      const f = S.form, picked = NS_ITEMS.filter(it=>S.items[it.k] && f[it.k]!==undefined);
+      if (!picked.length){ toast('Nothing selected: pick at least one item to report'); return; }
+      picked.forEach(it=>{ const tm = S.timing[it.k] || 'General';
+        list.unshift({n:it.n, v:String(f[it.k]).toLowerCase(), t: tm==='General'?'Whole phase':tm==='Specific time'?'Dec 6, 9:40 AM':'Dec 6, 9:40 AM – …'}); });
+      toast('Saved ' + picked.length + (picked.length===1?' item':' items'));
     } else toast('Updated');
     S.edit=null; go('cycle',{tab:'cycle', ph: phases[S.ph].state==='future'?1:S.ph}); return;
   }
