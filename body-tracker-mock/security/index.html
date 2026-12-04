@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Body Tracker's security approach: maximum security first, and the features you need.">
+<title>Body Tracker Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: confident, precise, no hype words; every claim labelled Built or Planned.
+   IDEA: a vault door diagram — the path your data takes, and where each lock sits.
+   PICTURE: animated SVG pipeline: passcode → 600k stretching → AES-256 vault → Drive sees only noise.
+   COLOUR and TYPE: night-sky ink, moon lavender accent, signal green for "sealed"; Space Grotesk + IBM Plex.
+   LAYOUT: hero with live diagram, 4-step journey, feature rows, comparison, honest limits, sources. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f3f8,#0c0b14); --surface:light-dark(#ffffff,#15131f); --ink:light-dark(#16141f,#ece9f7);
+  --muted:light-dark(#5a566b,#a39fb8); --line:light-dark(#dcd9e6,#2a2638);
+  --moon:light-dark(#6a4fc4,#b9a6ff); --seal:light-dark(#11804a,#4fd68f); --warn:light-dark(#b4561b,#f0a05a); --noise:light-dark(#8a86a0,#6d6987);
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(16px,5vw)}
+section{padding-block:clamp(40px,6vw,72px)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(2.4rem,6vw,4.4rem);font-weight:700}
+h2{font-size:clamp(1.6rem,3.4vw,2.4rem);font-weight:700}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0;max-width:64ch}
+.eyebrow{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.m{color:var(--moon)} .s{color:var(--seal)}
+.lede{font-size:1.15rem;color:var(--muted)}
+.hero{padding-block:48px 24px;display:grid;gap:22px}
+.stage{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(10px,2vw,22px);box-shadow:0 24px 60px -36px rgba(40,20,90,.55)}
+.stage svg{display:block;width:100%;height:auto}
+.stage figcaption{font-family:var(--mono);font-size:.78rem;color:var(--muted);padding-top:10px}
+.badge{display:inline-block;justify-self:start;font-family:var(--mono);font-size:.72rem;font-weight:500;padding:2px 8px;border-radius:999px;border:1px solid currentColor;vertical-align:middle;white-space:nowrap}
+.badge.b{color:var(--seal)} .badge.p{color:var(--warn)}
+.journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.stop{background:var(--surface);border-top:3px solid var(--moon);border-radius:0 0 12px 12px;padding:18px;display:grid;gap:8px;align-content:start}
+.stop:nth-child(4){border-color:var(--seal)}
+.stop p{font-size:.95rem;color:var(--muted)}
+.feature{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;align-items:center}
+.feature.flip .copy{order:2}
+.copy{display:grid;gap:14px}
+.copy ul{margin:0;padding-left:1.1rem;display:grid;gap:8px;color:var(--muted)}
+.copy li strong{color:var(--ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.kb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.kb span{display:grid;place-items:center;height:40px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-family:var(--mono);font-size:.9rem;transition:background .15s,transform .15s}
+.kb span.hit{background:var(--moon);color:#fff;transform:translateY(1px)}
+.field{margin-top:12px;font-family:var(--mono);font-size:1.4rem;letter-spacing:.3em;padding:10px 14px;border-radius:10px;border:1px dashed var(--line);min-height:52px}
+.cap{margin-top:10px;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.cap b{color:var(--seal);font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:8px;align-content:start}
+.card p{font-size:.93rem;color:var(--muted)}
+.card .src{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:24px;background:var(--surface);border-radius:14px;overflow:hidden;font-size:.93rem}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-family:var(--display);font-size:.95rem}
+td.y{color:var(--seal);font-weight:600} td.n{color:var(--muted)}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--muted);font-size:.88rem}
+footer a,.card a,section a{color:var(--moon)}
+.flow path.wire{stroke-dasharray:6 8;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.flow path.wire,.pulse{animation:none}.kb span{transition:none}}
+@media (max-width:860px){.journey{grid-template-columns:repeat(2,minmax(0,1fr))}.feature{grid-template-columns:minmax(0,1fr)}.feature.flip .copy{order:0}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.journey,.cards,.limits{grid-template-columns:minmax(0,1fr)}.kb{grid-template-columns:repeat(5,minmax(0,1fr))}.scroll{overflow-x:auto}}
+</style>
+</head>
+<body>
+
+<header class="wrap hero">
+  <span class="eyebrow">Body Tracker · security approach · in development, Dec 2026</span>
+  <h1>Your body's data, <span class="m">sealed</span> before it ever <span class="s">leaves your hands</span>.</h1>
+  <p class="lede">Maximum security first, and the features you need. Your passcode lives only in your head. Your data is encrypted on your device. The only thing any company ever holds, Google included, is scrambled bytes it cannot read, and so cannot hand over.</p>
+  <figure class="stage">
+    <svg viewBox="0 0 960 300" role="img" aria-labelledby="dt dd" class="flow">
+      <title id="dt">Where your data goes</title>
+      <desc id="dd">Your passcode is stretched 600,000 times into a key on your device, which seals your data with AES-256-GCM. Only ciphertext reaches Google Drive.</desc>
+      <defs>
+        <linearGradient id="vault" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--moon)" stop-opacity=".95"/><stop offset="1" stop-color="var(--moon)" stop-opacity=".55"/></linearGradient>
+        <pattern id="nz" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="none"/><rect x="1" y="2" width="2" height="2" fill="var(--noise)"/><rect x="5" y="5" width="2" height="2" fill="var(--noise)"/></pattern>
+      </defs>
+      <rect x="10" y="20" width="600" height="250" rx="18" fill="none" stroke="var(--line)" stroke-width="2"/>
+      <text x="28" y="48" font-family="IBM Plex Mono,monospace" font-size="13" fill="var(--muted)">YOUR DEVICE</text>
+      <rect x="660" y="20" width="290" height="250" rx="18" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/>
+      <text x="678" y="48" font-family="IBM Plex Mono,monospace" font-size="13" fill="var(--muted)">GOOGLE DRIVE · OPTIONAL</text>
+      <!-- head -->
+      <circle cx="90" cy="150" r="46" fill="var(--surface)" stroke="var(--moon)" stroke-width="3"/>
+      <text x="90" y="146" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="15" font-weight="700" fill="var(--ink)">passcode</text>
+      <text x="90" y="166" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" fill="var(--muted)">in your head</text>
+      <path class="wire" d="M136 150 H200" stroke="var(--moon)" stroke-width="3" fill="none"/>
+      <!-- stretch coil -->
+      <g transform="translate(200,95)">
+        <rect width="150" height="110" rx="14" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
+        <path d="M18 55 q10 -30 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="var(--moon)" stroke-width="3" class="pulse"/>
+        <text x="75" y="92" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="var(--ink)">× 600,000</text>
+        <text x="75" y="22" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="var(--muted)">PBKDF2-SHA-256</text>
+      </g>
+      <path class="wire" d="M350 150 H400" stroke="var(--moon)" stroke-width="3" fill="none"/>
+      <!-- vault -->
+      <g transform="translate(400,85)">
+        <rect width="170" height="130" rx="16" fill="url(#vault)"/>
+        <circle cx="85" cy="58" r="30" fill="none" stroke="#fff" stroke-width="4"/>
+        <path d="M85 38 V78 M65 58 H105" stroke="#fff" stroke-width="4"/>
+        <text x="85" y="112" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="15" font-weight="700" fill="#fff">AES-256-GCM</text>
+      </g>
+      <path class="wire" d="M570 150 H720" stroke="var(--seal)" stroke-width="3" fill="none"/>
+      <!-- drive file of noise -->
+      <g transform="translate(720,92)">
+        <path d="M0 0 H130 L170 40 V120 H0 Z" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
+        <rect x="14" y="16" width="140" height="92" fill="url(#nz)" opacity=".9"/>
+        <text x="85" y="138" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="var(--muted)">.btenc · ciphertext only</text>
+      </g>
+      <text x="500" y="250" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="var(--seal)">key never leaves the device</text>
+    </svg>
+    <figcaption>The path of every save. The key is rebuilt from your passcode each time you unlock and is never stored, synced or sent.</figcaption>
+  </figure>
+</header>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Four locks, from your fingertip to the cloud</span>
+    <h2 style="margin-top:8px">Nothing you type can be captured. Nothing stored can be read.</h2>
+    <div class="journey">
+      <div class="stop"><span class="badge b">Built</span><h3>1 · Type</h3><p>A custom on-screen keyboard. The fields aren't real text fields, so keyboard apps, autofill, password managers and keyloggers get nothing.</p></div>
+      <div class="stop"><span class="badge b">Built</span><h3>2 · Stretch</h3><p>Your passcode runs through 600,000 rounds of PBKDF2-SHA-256 with a random salt, the OWASP figure for PBKDF2. Every guess costs an attacker the same work.</p></div>
+      <div class="stop"><span class="badge b">Built</span><h3>3 · Seal</h3><p>AES-256-GCM encrypts and tamper-proofs your data with a fresh random IV on every save, inside the browser's own Web Crypto engine.</p></div>
+      <div class="stop"><span class="badge b">Built</span><h3>4 · Back up</h3><p>Optional automatic backup to your own Google Drive, limited to files the app created. Google stores ciphertext only. Restore on a new phone with your passcode.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap feature">
+    <div class="copy">
+      <span class="eyebrow">Try it · watch what a keylogger would see</span>
+      <h2>Buttons, not keys. Dots, not text.</h2>
+      <p>Tap the keys. A normal password box fires keyboard events and holds a readable value. Ours doesn't: there's no input element at all, and the build fails if anyone adds one.</p>
+      <ul>
+        <li><strong>No native keyboard</strong> ever opens, so no predictive learning or cloud dictation.</li>
+        <li><strong>Nothing to autofill or save:</strong> no browser or keychain password prompt, ever.</li>
+        <li><strong>No biometric unlock, by design.</strong> A face or finger can be forced; a memorized passcode is the strongest position.</li>
+      </ul>
+    </div>
+    <div class="panel" aria-label="Secure keyboard demo">
+      <div class="kb" id="kb"></div>
+      <div class="field" id="fld" aria-live="polite"></div>
+      <div class="cap">keyboard events captured: <b id="kev">0</b> · input values readable: <b>none</b></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">December 2026 · why we're doubling down</span>
+    <h2 style="margin-top:8px">New research shook confidence in post-quantum lattices. Our data never depended on them.</h2>
+    <p class="lede" style="margin-top:14px">On Dec 1, 2026, Anthropic published research describing a theoretical quantum attack on the structured lattices under ML-KEM and ML-DSA, NIST's new post-quantum standards. Reviewers called its scale "galactic", with no practical threat today, but warned it may improve. Most cloud-synced apps lean on public-key cryptography somewhere. Body Tracker protects your data with symmetric encryption only, and NIST's guidance keeps every AES key size allowed in the quantum era.</p>
+    <div class="cards">
+      <div class="card"><span class="badge b">Built</span><h3>No public-key crypto on your data</h3><p>Passcode → key stretching → AES-256. No key exchange or signature scheme stands between an attacker and your records, so lattice or RSA breaks don't apply.</p><span class="src">NIST PQC FAQ; NIST IR 8547 (draft)</span></div>
+      <div class="card"><span class="badge p">Planned</span><h3>Algorithm agility</h3><p>Every file records its own method and settings, so we can move to stronger primitives with one change. This is what the reviewing cryptographers advise.</p><span class="src">CIRG statement, Dec 2026</span></div>
+      <div class="card"><span class="badge p">Planned</span><h3>Tamper-proof settings</h3><p>Those settings are bound into the encryption as authenticated data, so nobody can quietly downgrade a file to weaker settings.</p><span class="src">AEAD, NIST SP 800-38D</span></div>
+      <div class="card"><span class="badge p">Planned</span><h3>Key commitment</h3><p>Plain AES-GCM doesn't bind a ciphertext to one key. We add an HMAC-SHA-256 commitment, closing the "partitioning oracle" class of attacks.</p><span class="src">Len, Grubbs &amp; Ristenpart, USENIX Sec 2021; Albertini et al., USENIX Sec 2022</span></div>
+      <div class="card"><span class="badge p">Planned</span><h3>One key, one job</h3><p>Encryption and commitment keys are derived separately with HKDF, so no key ever does double duty.</p><span class="src">RFC 5869</span></div>
+      <div class="card"><span class="badge p">Planned</span><h3>Backups that don't gossip</h3><p>Backups padded to fixed sizes, with no timestamps in filenames, so even metadata stops revealing how much or when you log.</p><span class="src">Traffic-analysis research</span></div>
+      <div class="card"><span class="badge p">Planned</span><h3>Memory-hard stretching</h3><p>Switch to Argon2id, OWASP's first choice, as soon as browsers ship it natively. No third-party crypto code in the meantime.</p><span class="src">OWASP Password Storage Cheat Sheet; W3C WebCrypto modern-algorithms draft</span></div>
+      <div class="card"><span class="badge p">Planned</span><h3>Passcode strength meter</h3><p>Against a stolen backup, passcode strength matters most. Guidance at creation and a higher minimum.</p><span class="src">OWASP</span></div>
+      <div class="card"><span class="badge p">Planned</span><h3>Encrypted Drive token</h3><p>The short-lived Drive access token gets sealed with your key too, instead of sitting unencrypted on the device.</p><span class="src">v1 design notes</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">How it compares</span>
+    <h2 style="margin-top:8px">Others give up security or the features you need. We don't.</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>Body Tracker</th><th>Typical cloud tracker</th><th>Typical local-only tracker</th></tr></thead>
+      <tbody>
+        <tr><td>Typing never touches a real text field</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td></tr>
+        <tr><td>Passcode never stored; no biometric unlock</td><td class="y">Yes</td><td class="n">Company account</td><td class="n">Often optional</td></tr>
+        <tr><td>Strong key stretching (salted, 600k rounds)</td><td class="y">Yes</td><td class="n">Server-side</td><td class="n">Varies; one checked app uses one unsalted hash</td></tr>
+        <tr><td>Automatic cloud backup the provider can't read</td><td class="y">Yes</td><td class="n">Provider holds keys</td><td class="n">No backup</td></tr>
+        <tr><td>Restore on a new phone</td><td class="y">Yes</td><td>Yes</td><td class="n">Manual at best</td></tr>
+        <tr><td>Your own topics plus cycle tracking</td><td class="y">Yes</td><td class="n">Rarely</td><td class="n">Cycle only</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Honest limits</span>
+    <h2 style="margin-top:8px">What we can't promise, said plainly.</h2>
+    <div class="limits">
+      <div class="panel"><h3>Forget it, lose it</h3><p style="color:var(--muted);margin-top:8px">No recovery exists. That is the price of nobody else holding a key.</p></div>
+      <div class="panel"><h3>A weak passcode is still weak</h3><p style="color:var(--muted);margin-top:8px">Stretching slows guessing a lot; it can't rescue "password1".</p></div>
+      <div class="panel"><h3>It's a web app</h3><p style="color:var(--muted);margin-top:8px">Code loads from our site, and Google's sign-in script runs in the page when Drive backup is used. Trust in the site matters.</p></div>
+      <div class="panel"><h3>Google sees metadata</h3><p style="color:var(--muted);margin-top:8px">File names, sizes and times, never contents. Padding and plain filenames are planned to shrink this.</p></div>
+    </div>
+    <div class="chips">
+      <span class="chip">No runtime dependencies</span><span class="chip">Browser Web Crypto only</span><span class="chip">No account with us</span><span class="chip">No trackers</span><span class="chip">Password-protected reports (planned)</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Body Tracker is in development. "Built" means present in the current code; "Planned" means designed and not yet built. Sources: <a href="https://www.technologyreview.com/2026/12/01/1150237/anthropics-bombshell-cryptography-breakthrough-is-kind-of-fine-actually/">MIT Technology Review</a>, <a href="https://www.techtarget.com/news/anthropics-ai-quantum-findings-put-future-encryption-under-scrutiny/876011/">TechTarget</a>, <a href="https://csrc.nist.gov/presentations/2024/practical-cost-of-grover-for-aes-key-recovery">NIST on Grover vs AES</a>, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage</a>, <a href="https://github.com/WebKit/standards-positions/issues/641">WebCrypto modern algorithms</a>, <a href="https://www.rfc-editor.org/rfc/rfc5869">RFC 5869</a>.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const kb = document.getElementById('kb'), fld = document.getElementById('fld'), kev = document.getElementById('kev');
+  let n = 0; const real = { count: 0 };
+  document.addEventListener('keydown', () => { real.count++; kev.textContent = real.count; });
+  'QWERTYUIOP'.split('').forEach(k => {
+    const b = document.createElement('span'); b.textContent = k; b.setAttribute('role','button'); b.tabIndex = 0;
+    const press = () => { n = (n % 12) + 1; fld.textContent = '•'.repeat(n); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); };
+    b.addEventListener('click', press);
+    kb.append(b);
+  });
+}
+</script>
+</body>
+</html>
