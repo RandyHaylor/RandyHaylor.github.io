@@ -219,28 +219,6 @@ footer a{color:var(--moon)}
 </section>
 
 <section>
-  <div class="wrap">
-    <span class="eyebrow">Synopsis · what recent developments put at risk, and where we stand</span>
-    <h2 style="margin-top:6px">Threat → exposed primitive → our design</h2>
-    <div class="tbl">
-    <table>
-      <thead><tr><th>Development</th><th>Exposed</th><th>Typical use elsewhere</th><th>Body Tracker</th></tr></thead>
-      <tbody>
-        <tr><td>Shor's algorithm on a large quantum computer</td><td class="r">RSA, ECDH, ECDSA, X25519</td><td>Cloud E2EE key exchange, device sync, account keys</td><td>Not in data path. <span class="b">Built</span><span class="src">NIST IR 8547 (draft): quantum-vulnerable public key deprecated 2030, disallowed 2035</span></td></tr>
-        <tr><td>Dec 2026 quantum attack on structured lattices (Anthropic)</td><td class="r">ML-KEM, ML-DSA (long-term confidence lowered; not practical today)</td><td>Post-quantum migrations of the above</td><td>Not in data path. <span class="b">Built</span> Format agility to swap primitives fast. <span class="p">Planned</span><span class="src"><a href="https://www.technologyreview.com/2026/12/01/1150237/anthropics-bombshell-cryptography-breakthrough-is-kind-of-fine-actually/">MIT Tech Review</a>, <a href="https://www.techtarget.com/news/anthropics-ai-quantum-findings-put-future-encryption-under-scrutiny/876011/">TechTarget</a>, Dec 2026</span></td></tr>
-        <tr><td>Harvest now, decrypt later</td><td class="r">Public-key-wrapped data stored today</td><td>Cloud backups with server or PK key wrapping</td><td>Backups are symmetric ciphertext; only attack is passcode guessing. <span class="b">Built</span></td></tr>
-        <tr><td>Grover's algorithm</td><td>Brute force √N; AES-128 margin shrinks</td><td>AES-128</td><td>AES-256 (~128-bit post-quantum). NIST keeps all AES sizes allowed. <span class="b">Built</span><span class="src"><a href="https://csrc.nist.gov/presentations/2024/practical-cost-of-grover-for-aes-key-recovery">NIST, practical cost of Grover for AES</a></span></td></tr>
-        <tr><td>GPU/ASIC cracking; AI-trained password guessers</td><td class="r">Fast or unsalted hashes, weak passcodes</td><td>Single SHA hash keys, optional PINs</td><td>PBKDF2 600k + 256-bit salt. <span class="b">Built</span> Argon2id (memory-hard), strength meter. <span class="p">Planned</span><span class="src"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage</a>; <a href="https://arxiv.org/abs/1709.00440">Hitaj et al., PassGAN, ACNS 2019</a></span></td></tr>
-        <tr><td>Key-commitment / partitioning-oracle attacks</td><td class="r">AES-GCM without key commitment</td><td>Most AES-GCM deployments</td><td>HMAC-SHA-256 commitment, HKDF key separation. <span class="p">Planned</span><span class="src"><a href="https://www.usenix.org/conference/usenixsecurity21/presentation/len">Len, Grubbs, Ristenpart, USENIX Sec 2021</a>; <a href="https://www.usenix.org/conference/usenixsecurity22/presentation/albertini">Albertini et al., USENIX Sec 2022</a>; <a href="https://www.rfc-editor.org/rfc/rfc5869">RFC 5869 (HKDF)</a></span></td></tr>
-        <tr><td>Parameter downgrade</td><td class="r">Unauthenticated format headers</td><td>Versioned file formats</td><td>Header bound as GCM AAD. <span class="p">Planned</span><span class="src"><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST SP 800-38D (GCM)</a></span></td></tr>
-        <tr><td>Keystroke capture, autofill, keyboard apps</td><td class="r">Native text fields</td><td>Every app using OS keyboards</td><td>Custom keypad, no text inputs; build fails if one is added. <span class="b">Built</span></td></tr>
-      </tbody>
-    </table>
-    </div>
-  </div>
-</section>
-
-<section>
   <div class="wrap demo">
     <div>
       <span class="eyebrow">Step 1, live</span>
@@ -263,6 +241,30 @@ footer a{color:var(--moon)}
     </div>
   </div>
 </section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Synopsis · what recent developments put at risk, and where we stand</span>
+    <h2 style="margin-top:6px">Threat → exposed primitive → our design</h2>
+    <div class="tbl">
+    <table>
+      <thead><tr><th>Development</th><th>Exposed</th><th>Typical use elsewhere</th><th>Body Tracker</th></tr></thead>
+      <tbody>
+        <tr><td>Shor's algorithm on a large quantum computer</td><td class="r">RSA, ECDH, ECDSA, X25519</td><td>Cloud E2EE key exchange, device sync, account keys</td><td>Not in data path. <span class="b">Built</span><span class="src">NIST IR 8547 (draft): quantum-vulnerable public key deprecated 2030, disallowed 2035</span></td></tr>
+        <tr><td>Dec 2026 quantum attack on structured lattices (Anthropic)</td><td class="r">ML-KEM, ML-DSA (long-term confidence lowered; not practical today)</td><td>Post-quantum migrations of the above</td><td>Not in data path. <span class="b">Built</span> Format agility to swap primitives fast. <span class="p">Planned</span><span class="src"><a href="https://www.technologyreview.com/2026/12/01/1150237/anthropics-bombshell-cryptography-breakthrough-is-kind-of-fine-actually/">MIT Tech Review</a>, <a href="https://www.techtarget.com/news/anthropics-ai-quantum-findings-put-future-encryption-under-scrutiny/876011/">TechTarget</a>, Dec 2026</span></td></tr>
+        <tr><td>Harvest now, decrypt later</td><td class="r">Public-key-wrapped data stored today</td><td>Cloud backups with server or PK key wrapping</td><td>Backups are symmetric ciphertext; only attack is passcode guessing. <span class="b">Built</span></td></tr>
+        <tr><td>Grover's algorithm</td><td>Brute force √N; AES-128 margin shrinks</td><td>AES-128</td><td>AES-256 (~128-bit post-quantum). NIST keeps all AES sizes allowed. <span class="b">Built</span><span class="src"><a href="https://csrc.nist.gov/presentations/2024/practical-cost-of-grover-for-aes-key-recovery">NIST, practical cost of Grover for AES</a></span></td></tr>
+        <tr><td>GPU/ASIC cracking; AI-trained password guessers</td><td class="r">Fast or unsalted hashes, weak passcodes</td><td>Single SHA hash keys, optional PINs</td><td>PBKDF2 600k + 256-bit salt. <span class="b">Built</span> Argon2id (memory-hard), strength meter. <span class="p">Planned</span><span class="src"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage</a>; <a href="https://arxiv.org/abs/1709.00440">Hitaj et al., PassGAN, ACNS 2019</a></span></td></tr>
+        <tr><td>Key-commitment / partitioning-oracle attacks</td><td class="r">AES-GCM without key commitment</td><td>Most AES-GCM deployments</td><td>HMAC-SHA-256 commitment, HKDF key separation. <span class="p">Planned</span><span class="src"><a href="https://www.usenix.org/conference/usenixsecurity21/presentation/len">Len, Grubbs, Ristenpart, USENIX Sec 2021</a>; <a href="https://www.usenix.org/conference/usenixsecurity22/presentation/albertini">Albertini et al., USENIX Sec 2022</a>; <a href="https://www.rfc-editor.org/rfc/rfc5869">RFC 5869 (HKDF)</a></span></td></tr>
+        <tr><td>Parameter downgrade</td><td class="r">Unauthenticated format headers</td><td>Versioned file formats</td><td>Header bound as GCM AAD. <span class="p">Planned</span><span class="src"><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST SP 800-38D (GCM)</a></span></td></tr>
+        <tr><td>Keystroke capture, autofill, keyboard apps</td><td class="r">Native text fields</td><td>Every app using OS keyboards</td><td>Custom keypad, no text inputs; build fails if one is added. <span class="b">Built</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+
 
 <section style="padding-top:0">
   <div class="wrap">

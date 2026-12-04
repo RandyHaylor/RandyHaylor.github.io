@@ -34,6 +34,7 @@ small{color:var(--muted);font-size:.85rem}
 .shot{margin:0;justify-self:center;width:min(300px,100%)}
 .shot img{display:block;width:100%;height:auto;border-radius:38px;border:10px solid #1d1a2a;box-shadow:0 30px 60px -30px rgba(40,20,90,.6);background:#f6f5fa}
 .shot figcaption{font-size:.8rem;color:var(--muted);text-align:center;margin-top:8px}
+.modebar{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}.seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}.seg button{font:600 13px "IBM Plex Sans",system-ui,sans-serif;border:0;background:none;color:var(--muted);padding:6px 14px;border-radius:9px;cursor:pointer;min-height:32px}.seg button[aria-pressed=true]{background:#6a4fc4;color:#fff}.seg button:focus-visible{outline:2px solid #6a4fc4;outline-offset:2px}.shot img{background:#121117}
 .screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:8px}.screens .shot{width:min(260px,100%)}@media (max-width:760px){.screens{grid-template-columns:repeat(3,minmax(200px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.screens .shot{scroll-snap-align:center}}
 @media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 
@@ -55,14 +56,25 @@ small{color:var(--muted);font-size:.85rem}
       <p class="motto">Maximum security first, and <b>the features you need</b>.</p>
       <ul class="feat"><li><i aria-hidden="true">🆓</i><div><b>Free</b><br><span>no subscription, no ads</span></div></li><li><i aria-hidden="true">🔓</i><div><b>Open source</b><br><span>anyone can check how it works</span></div></li><li><i aria-hidden="true">🔒</i><div><b>Encrypted first</b><br><span>AES-256 on your device, before anything is saved or backed up</span></div></li><li><i aria-hidden="true">🙈</i><div><b>Private</b><br><span>no account, no Body Tracker server, no trackers</span></div></li><li><i aria-hidden="true">☁</i><div><b>Automatic backup & restore</b><br><span>to your own Google Drive, encrypted; restore on a new phone with your code</span></div></li><li><i aria-hidden="true">⌨</i><div><b>Secure keypad</b><br><span>typing can't be caught by keyloggers or saved by password managers</span></div></li><li><i aria-hidden="true">🩺</i><div><b>Secure doctor reports</b><span class="soon">coming</span><br><span>password-protected PDF, with its own password</span></div></li><li><i aria-hidden="true">📋</i><div><b>Track anything</b><br><span>your own topics: headaches, mood, pain, and more</span></div></li><li><i aria-hidden="true">☾</i><div><b>Cycle tracking</b><br><span>phases, a calendar, and predictions shown as ranges</span></div></li><li><i aria-hidden="true">🔗</i><div><b>Patterns</b><span class="soon">coming</span><br><span>spots symptoms that line up with your cycle</span></div></li></ul>
     </div>
-    <figure class="shot"><img src="home-screen.png" width="360" height="760" alt="Body Tracker home screen: the Cycle widget showing day 6, Follicular, next period around Dec 24, with Overview and New symptoms buttons, above topic bubbles for Migraine, Mood, Headache and Back Pain."><figcaption>Home screen (design mock)</figcaption></figure>
+    <figure class="shot"><img src="home-screen-dark.png" data-light="home-screen.png" data-dark="home-screen-dark.png" width="360" height="760" alt="Body Tracker home screen: the Cycle widget showing day 6, Follicular, next period around Dec 24, with Overview and New symptoms buttons, above topic bubbles for Migraine, Mood, Headache and Back Pain."><figcaption>Home screen (design mock)</figcaption></figure>
   </div>
-  <div class="screens" aria-label="More screens"><figure class="shot"><img src="overview.png" width="360" height="760" loading="lazy" alt="My Cycle: the current phase as a progress bar, with the symptoms logged in it and an Add symptoms button."><figcaption>Overview: the current phase and its symptoms</figcaption></figure><figure class="shot"><img src="calendar.png" width="360" height="760" loading="lazy" alt="Calendar: December with phases shown as continuous colored bars behind the dates, today ringed, likely ovulation days outlined, and a legend."><figcaption>Calendar: phases and predictions at a glance</figcaption></figure><figure class="shot"><img src="new-symptoms.png" width="360" height="760" loading="lazy" alt="New symptoms: separate cards for flow, spotting, menstrual cramp and headache, nothing preselected, each with a Duration dropdown."><figcaption>New symptoms: log only what you choose</figcaption></figure></div>
+  <div class="modebar"><span class="eyebrow">Screens</span><div class="seg" role="group" aria-label="Screenshot theme"><button type="button" data-mode="dark" aria-pressed="true">Dark</button><button type="button" data-mode="light" aria-pressed="false">Light</button></div></div>
+  <div class="screens" aria-label="More screens"><figure class="shot"><img src="overview-dark.png" data-light="overview.png" data-dark="overview-dark.png" width="360" height="760" loading="lazy" alt="My Cycle: the current phase as a progress bar, with the symptoms logged in it and an Add symptoms button."><figcaption>Overview: the current phase and its symptoms</figcaption></figure><figure class="shot"><img src="calendar-dark.png" data-light="calendar.png" data-dark="calendar-dark.png" width="360" height="760" loading="lazy" alt="Calendar: December with phases shown as continuous colored bars behind the dates, today ringed, likely ovulation days outlined, and a legend."><figcaption>Calendar: phases and predictions at a glance</figcaption></figure><figure class="shot"><img src="new-symptoms-dark.png" data-light="new-symptoms.png" data-dark="new-symptoms-dark.png" width="360" height="760" loading="lazy" alt="New symptoms: separate cards for flow, spotting, menstrual cramp and headache, nothing preselected, each with a Duration dropdown."><figcaption>New symptoms: log only what you choose</figcaption></figure></div>
   <div class="grid">
     <a class="card" href="./security/"><span class="eyebrow">Security</span><h2>How your data stays yours</h2><p>The custom keyboard, the encryption, the backups, and how we stay ahead of new research.</p><span class="go">Read the approach →</span></a>
     <a class="card" href="./cycle/"><span class="eyebrow">The App · interactive mock</span><h2>☾ Cycle feature demo</h2><p>Click through the home widget, logging symptoms, the phase view, calendar and reports.</p><span class="go">Open the demo →</span></a>
   </div>
   <small>Mockups use fake data. Nothing you click is saved or sent anywhere.</small>
 </main>
+<script>
+{
+  const btns = document.querySelectorAll('.seg button');
+  btns.forEach(b => b.addEventListener('click', () => {
+    const m = b.dataset.mode;
+    document.querySelectorAll('img[data-dark]').forEach(i => { i.src = i.dataset[m]; });
+    btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+}
+</script>
 </body>
 </html>
