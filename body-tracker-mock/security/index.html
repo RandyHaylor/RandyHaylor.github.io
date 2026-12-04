@@ -80,6 +80,7 @@ ol.flow{list-style:none;margin:0;padding:0;display:grid}
 .brief .lab{font:700 11.5px var(--mono);text-anchor:start}
 .brief .lab.yes{fill:var(--seal)}.brief .lab.no{fill:var(--risk)}.brief .lab.no2{fill:var(--muted)}
 .brief .cap{font:600 11px var(--mono);text-anchor:start;fill:var(--muted);letter-spacing:.06em}
+.claims{margin:8px 0 0;padding-left:1.2rem;display:grid;gap:4px;font-size:1.1rem;font-weight:500}
 /* risk table */
 .tbl{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:820px}
@@ -110,9 +111,10 @@ footer a{color:var(--moon)}
 <body>
 
 <header class="wrap" style="padding-block:44px 8px">
-  <span class="eyebrow">Body Tracker · encryption design · Dec 2026 · in development</span>
-  <h1 style="margin-top:10px">Symmetric-only. <span class="m">Passcode-derived.</span> <span class="s">Ciphertext-only cloud.</span></h1>
-  <p class="lede">Encrypted on your device · key from your memory only · cloud gets noise</p>
+  <span class="eyebrow">Body Tracker · your data, your key · in development</span>
+  <h1 style="margin-top:10px">Backs up itself. <span class="m">Restores anywhere.</span> <span class="s">Only you hold the key.</span></h1>
+  <p class="lede">No other tracker we've found does both:</p>
+  <ul class="claims"><li>automatic backup and restore, with nobody else ever able to open your data</li><li>a keypad that keyloggers and password managers can't capture or save</li></ul>
 </header>
 
 <section style="padding-top:20px">
