@@ -11,7 +11,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4f3f8,#0c0b14);--surface:light-dark(#fff,#15131f);--ink:light-dark(#16141f,#ece9f7);--muted:light-dark(#5a566b,#a39fb8);--line:light-dark(#dcd9e6,#2a2638);--moon:light-dark(#6a4fc4,#b9a6ff);--seal:light-dark(#11804a,#4fd68f)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;display:grid;place-items:center;padding:40px 16px}
-main{width:min(760px,100%);display:grid;gap:22px}
+main{width:min(1040px,100%);display:grid;gap:22px}
 .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted)}
 h1{font-family:"Space Grotesk",sans-serif;font-size:clamp(2.4rem,7vw,3.8rem);line-height:1.02;margin:0}
 h1 svg{width:.82em;height:.82em;vertical-align:-.06em;color:var(--moon);transform:rotate(-20deg)}
@@ -24,23 +24,43 @@ a.card:hover,a.card:focus-visible{transform:translateY(-2px);border-color:var(--
 a.card h2{font-family:"Space Grotesk",sans-serif;font-size:1.4rem;margin:0}
 a.card .go{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--moon)}
 small{color:var(--muted);font-size:.85rem}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:36px;align-items:start}
+.copy{display:grid;gap:18px;align-content:start}
+.feat{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.feat li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.feat i{font-style:normal;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--moon) 14%,transparent);font-size:.95rem}
+.feat b{color:var(--ink)}.feat span{color:var(--muted)}
+.soon{font-family:"IBM Plex Mono",monospace;font-size:.68rem;color:#b4561b;border:1px solid currentColor;border-radius:999px;padding:0 7px;margin-left:6px;white-space:nowrap}
+.shot{margin:0;justify-self:center;width:min(300px,100%)}
+.shot img{display:block;width:100%;height:auto;border-radius:38px;border:10px solid #1d1a2a;box-shadow:0 30px 60px -30px rgba(40,20,90,.6);background:#f6f5fa}
+.shot figcaption{font-size:.8rem;color:var(--muted);text-align:center;margin-top:8px}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:8px}.screens .shot{width:min(260px,100%)}@media (max-width:760px){.screens{grid-template-columns:repeat(3,minmax(200px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.screens .shot{scroll-snap-align:center}}
+@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+
 @media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){a.card{transition:none}}
 </style>
 <style id="btnav-css">.btnav{position:fixed;top:0;left:0;right:0;box-sizing:border-box;z-index:50;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(16px,4vw);background:light-dark(rgba(255,255,255,.92),rgba(20,18,30,.92));backdrop-filter:blur(8px);border-bottom:1px solid light-dark(#dcd9e6,#2a2638);font:500 15px "IBM Plex Sans",system-ui,sans-serif;color-scheme:light dark}.btnav a{color:light-dark(#16141f,#ece9f7);text-decoration:none;padding:8px 12px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center}.btnav .brand{font-weight:700;padding-left:0}.btnav .links{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}.btnav .links a:hover{background:light-dark(#efedf6,#1d1a2a)}.btnav a[aria-current=page]{background:#6a4fc4;color:#fff}.btnav a:focus-visible{outline:2px solid #6a4fc4;outline-offset:2px}body{margin-top:64px!important}html{scroll-padding-top:72px}@media(max-width:600px){.btnav{gap:4px;padding:6px 12px}.btnav .links{margin-left:0}body{margin-top:104px!important}}</style>
 </head>
 <body>
-<nav class="btnav" aria-label="Site"><a class="brand" href="./">☾ Body Tracker</a><div class="links"><a href="./" aria-current="page">Home</a><a href="./security/">Your data</a><a href="./cycle/">Mock UI</a><a href="./test/">Help us test</a></div></nav>
+<nav class="btnav" aria-label="Site"><a class="brand" href="./">☾ Body Tracker</a><div class="links"><a href="./" aria-current="page">Home</a><a href="./security/">Your data</a><a href="./cycle/">The App</a><a href="./test/">Help us test</a></div></nav>
+
 
 
 <main>
-  <span class="eyebrow">Body Tracker · in development</span>
-  <h1>Body Tracker <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3.6A9 9 0 1 0 17 20.4 7.4 7.4 0 1 1 17 3.6Z" fill="currentColor"/></svg></h1>
-  <p class="motto">Maximum security first, and <b>the features you need</b>.</p>
-  <p>A private health tracker: your own topics like headaches and mood, plus a menstrual cycle tracker, all encrypted on your device with optional backup that no company can read.</p>
+  <div class="hero">
+    <div class="copy">
+      <span class="eyebrow">Body Tracker · in development</span>
+      <h1>Body Tracker <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3.6A9 9 0 1 0 17 20.4 7.4 7.4 0 1 1 17 3.6Z" fill="currentColor"/></svg></h1>
+      <p class="motto">Maximum security first, and <b>the features you need</b>.</p>
+      <ul class="feat"><li><i aria-hidden="true">🆓</i><div><b>Free</b><br><span>no subscription, no ads</span></div></li><li><i aria-hidden="true">🔓</i><div><b>Open source</b><br><span>anyone can check how it works</span></div></li><li><i aria-hidden="true">🔒</i><div><b>Encrypted first</b><br><span>AES-256 on your device, before anything is saved or backed up</span></div></li><li><i aria-hidden="true">🙈</i><div><b>Private</b><br><span>no account, no Body Tracker server, no trackers</span></div></li><li><i aria-hidden="true">☁</i><div><b>Automatic backup & restore</b><br><span>to your own Google Drive, encrypted; restore on a new phone with your code</span></div></li><li><i aria-hidden="true">⌨</i><div><b>Secure keypad</b><br><span>typing can't be caught by keyloggers or saved by password managers</span></div></li><li><i aria-hidden="true">🩺</i><div><b>Secure doctor reports</b><span class="soon">coming</span><br><span>password-protected PDF, with its own password</span></div></li><li><i aria-hidden="true">📋</i><div><b>Track anything</b><br><span>your own topics: headaches, mood, pain, and more</span></div></li><li><i aria-hidden="true">☾</i><div><b>Cycle tracking</b><br><span>phases, a calendar, and predictions shown as ranges</span></div></li><li><i aria-hidden="true">🔗</i><div><b>Patterns</b><span class="soon">coming</span><br><span>spots symptoms that line up with your cycle</span></div></li></ul>
+    </div>
+    <figure class="shot"><img src="home-screen.png" width="360" height="760" alt="Body Tracker home screen: the Cycle widget showing day 6, Follicular, next period around Dec 24, with Overview and New symptoms buttons, above topic bubbles for Migraine, Mood, Headache and Back Pain."><figcaption>Home screen (design mock)</figcaption></figure>
+  </div>
+  <div class="screens" aria-label="More screens"><figure class="shot"><img src="overview.png" width="360" height="760" loading="lazy" alt="My Cycle: the current phase as a progress bar, with the symptoms logged in it and an Add symptoms button."><figcaption>Overview: the current phase and its symptoms</figcaption></figure><figure class="shot"><img src="calendar.png" width="360" height="760" loading="lazy" alt="Calendar: December with phases shown as continuous colored bars behind the dates, today ringed, likely ovulation days outlined, and a legend."><figcaption>Calendar: phases and predictions at a glance</figcaption></figure><figure class="shot"><img src="new-symptoms.png" width="360" height="760" loading="lazy" alt="New symptoms: separate cards for flow, spotting, menstrual cramp and headache, nothing preselected, each with a Duration dropdown."><figcaption>New symptoms: log only what you choose</figcaption></figure></div>
   <div class="grid">
     <a class="card" href="./security/"><span class="eyebrow">Security</span><h2>How your data stays yours</h2><p>The custom keyboard, the encryption, the backups, and how we stay ahead of new research.</p><span class="go">Read the approach →</span></a>
-    <a class="card" href="./cycle/"><span class="eyebrow">Interactive mock</span><h2>☾ Cycle feature demo</h2><p>Click through the home widget, logging symptoms, the phase view, calendar and reports.</p><span class="go">Open the demo →</span></a>
+    <a class="card" href="./cycle/"><span class="eyebrow">The App · interactive mock</span><h2>☾ Cycle feature demo</h2><p>Click through the home widget, logging symptoms, the phase view, calendar and reports.</p><span class="go">Open the demo →</span></a>
   </div>
   <small>Mockups use fake data. Nothing you click is saved or sent anywhere.</small>
 </main>
