@@ -80,7 +80,11 @@ ol.flow{list-style:none;margin:0;padding:0;display:grid}
 .story2{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;overflow-x:auto}
 .story2 svg{display:block;width:100%;height:auto}
 .story2 svg{min-width:1000px}
-.story2 .zn{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:10 8}
+.story2 .zn{fill:none;stroke:var(--line);stroke-width:4}
+.story2 .zn.fl{fill:color-mix(in srgb,#f2b632 7%,transparent);stroke:#d99a1c}
+.story2 .zn.np{fill:color-mix(in srgb,var(--seal) 7%,transparent);stroke:var(--seal)}
+.story2 .zn.dr{fill:color-mix(in srgb,#3b82c4 7%,transparent);stroke:#3b82c4}
+.story2 .zt{fill:var(--ink)!important}
 .story2 .zn.ph{fill:color-mix(in srgb,var(--moon) 5%,transparent);stroke:var(--moon);stroke-dasharray:none;stroke-width:4}
 .story2 .zt{font:700 15px var(--display);letter-spacing:.06em;fill:var(--muted)}
 .story2 .a.d{stroke-dasharray:10 6}
@@ -233,15 +237,20 @@ footer a{color:var(--moon)}
       <span class="eyebrow">Step 1, live</span>
       <h2 style="margin-top:6px">Buttons, not keys.</h2>
       <ul class="tight">
-        <li><strong>No &lt;input&gt;:</strong> nothing for autofill, password managers or keyboard apps to read or save.</li>
-        <li><strong>No OS keyboard:</strong> no predictive learning, no cloud dictation.</li>
-        <li><strong>No biometrics:</strong> a face or finger can be compelled; a memorized passcode is the strongest position.</li>
+        <li><strong>No &lt;input&gt;:</strong> nothing for autofill, password managers or keyboard apps to read or save. <span class="b">Built</span></li>
+        <li><strong>No OS keyboard:</strong> no predictive learning, no cloud dictation. <span class="b">Built</span></li>
+        <li><strong>No biometrics:</strong> a face or finger can be compelled; a memorized passcode is the strongest position. <span class="b">Built</span></li>
+        <li><strong>Keys are pictures, not text:</strong> each key is drawn as an image, so the page holds no letters or numbers to read. <span class="p">Planned</span></li>
+        <li><strong>Random key IDs every launch:</strong> buttons get fresh random IDs; only the running app knows which ID means which character. <span class="p">Planned</span></li>
+        <li><strong>A tap reveals nothing:</strong> a script watching clicks sees a random ID that means nothing next launch. <span class="p">Planned</span></li>
       </ul>
     </div>
     <div class="panel" aria-label="Secure keypad demo">
       <div class="kb" id="kb"></div>
       <div class="field" id="fld" aria-live="polite"></div>
       <div class="cap">keyboard events: <b id="kev">0</b> · readable field values: <b>none</b></div>
+      <div class="cap">a click listener sees: <b id="spy">—</b></div>
+      <div class="cap" style="margin-top:4px">This demo works the planned way: reload and the IDs change.</div>
     </div>
   </div>
 </section>
@@ -271,9 +280,18 @@ footer a{color:var(--moon)}
   document.querySelectorAll('tbody tr').forEach(tr => [...tr.cells].forEach((td, i) => { td.dataset.l = heads[i]; }));
   let n = 0, k = 0;
   document.addEventListener('keydown', () => { k++; kev.textContent = k; });
+  // Keys are canvases (pixels, no text). IDs are random per load; the map lives only in this closure.
+  const map = new Map();
+  const rid = () => [...crypto.getRandomValues(new Uint8Array(4))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const spy = document.getElementById('spy');
+  const ink = () => getComputedStyle(document.body).color;
   'QWERTYUIOP'.split('').forEach(ch => {
-    const b = document.createElement('span'); b.textContent = ch; b.setAttribute('role', 'button');
-    b.addEventListener('click', () => { n = (n % 12) + 1; fld.textContent = '•'.repeat(n); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); });
+    const id = rid(); map.set(id, ch);
+    const b = document.createElement('span'); b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'key'); b.dataset.k = id;
+    const c = document.createElement('canvas'); c.width = 48; c.height = 48; c.style.width = '24px'; c.style.height = '24px';
+    const g = c.getContext('2d'); g.fillStyle = ink(); g.font = '600 26px IBM Plex Mono, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(map.get(id), 24, 26);
+    b.append(c);
+    b.addEventListener('click', () => { void map.get(b.dataset.k); n = (n % 12) + 1; fld.textContent = '•'.repeat(n); spy.textContent = 'key ' + b.dataset.k; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); });
     kb.append(b);
   });
 }
