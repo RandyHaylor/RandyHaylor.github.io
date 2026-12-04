@@ -58,15 +58,28 @@ ol.flow{list-style:none;margin:0;padding:0;display:grid}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .br{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-align:center;padding:4px 0}
 
-.journey{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:0;position:relative}
-.journey::before{content:"";position:absolute;left:21px;top:20px;bottom:20px;width:2px;background:var(--moon);opacity:.35}
-.js{display:grid;grid-template-columns:44px 56px minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center;padding:14px 0}
-.jn span{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--moon);color:#fff;font:700 1.1rem var(--display)}
-.ji{width:52px;height:52px;fill:none;stroke:var(--moon);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
-.jy h3{font-size:1.15rem}.jy p{color:var(--muted);margin-top:4px}
-.jo{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--seal);border-radius:10px;padding:10px 14px}
-.jo p{font-size:.93rem;margin-top:2px}
-@media (max-width:760px){.js{grid-template-columns:44px minmax(0,1fr);align-items:start}.ji{display:none}.jo{grid-column:2}}
+
+.brief{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;overflow-x:auto;position:relative}
+.brief::before,.brief::after{content:"";position:absolute;width:22px;height:22px;border:3px solid var(--moon)}
+.brief::before{top:8px;left:8px;border-right:0;border-bottom:0}.brief::after{bottom:8px;right:8px;border-left:0;border-top:0}
+.brief svg{display:block;width:100%;min-width:760px;height:auto}
+.brief .gl{stroke:var(--line);stroke-width:1;opacity:.6}
+.brief .n rect,.brief .tag rect{fill:var(--surface);stroke:var(--moon);stroke-width:3}
+.brief .tag rect{fill:var(--moon)}.brief .tag text{fill:#fff}
+.brief .g rect{fill:var(--surface);stroke:var(--seal);stroke-width:3}
+.brief .x rect{fill:var(--surface);stroke:var(--risk);stroke-width:3}
+.brief .d polygon{fill:var(--well);stroke:var(--ink);stroke-width:2.5}
+.brief text{text-anchor:middle;fill:var(--ink)}
+.brief .bt{font:700 17px var(--display);letter-spacing:.06em}
+.brief .bs{font:500 12.5px var(--mono);fill:var(--muted)}
+.brief .tag .bs{fill:#fff;opacity:.85}
+.brief .dt{font:700 12.5px var(--display);letter-spacing:.05em}
+.brief .w{fill:none;stroke:var(--moon);stroke-width:3}
+.brief .w.bad{stroke:var(--risk)}.brief .w.dash{stroke-dasharray:7 6}
+.brief .ahp{fill:var(--moon)}
+.brief .lab{font:700 11.5px var(--mono);text-anchor:start}
+.brief .lab.yes{fill:var(--seal)}.brief .lab.no{fill:var(--risk)}.brief .lab.no2{fill:var(--muted)}
+.brief .cap{font:600 11px var(--mono);text-anchor:start;fill:var(--muted);letter-spacing:.06em}
 /* risk table */
 .tbl{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:820px}
@@ -99,57 +112,50 @@ footer a{color:var(--moon)}
 <header class="wrap" style="padding-block:44px 8px">
   <span class="eyebrow">Body Tracker · encryption design · Dec 2026 · in development</span>
   <h1 style="margin-top:10px">Symmetric-only. <span class="m">Passcode-derived.</span> <span class="s">Ciphertext-only cloud.</span></h1>
-  <p class="lede">All user data is encrypted on-device with AES-256-GCM under a key derived from a memorized passcode. No public-key cryptography protects stored data, so the algorithms most exposed by recent quantum and AI-assisted research are not in the data path.</p>
+  <p class="lede">Encrypted on your device · key from your memory only · cloud gets noise</p>
 </header>
 
 <section style="padding-top:20px">
   <div class="wrap">
-    <span class="eyebrow">How your data stays yours, step by step</span>
-    <h2 style="margin-top:6px">From opening the app to switching phones</h2>
-    <ol class="journey">
-      <li class="js">
-        <div class="jn"><span>1</span></div>
-        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="6" width="20" height="36" rx="4"/><path d="M21 37h6"/></svg>
-        <div class="jy"><h3>Open the app</h3><p>The app loads into your browser and runs on your device. There is no Body Tracker account and no Body Tracker server holding your data.</p></div>
-        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Nothing. Your data never goes to us.</p></div>
-      </li>
-      <li class="js">
-        <div class="jn"><span>2</span></div>
-        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="5"/><path d="M15 18h2M23 18h2M31 18h2M15 25h2M23 25h2M31 25h2M19 32h10"/></svg>
-        <div class="jy"><h3>Create or enter your passcode</h3><p>First time: create a strong passcode on the app's own keypad. Returning: enter it to open your encrypted container. Nothing you type goes through your phone's keyboard.</p></div>
-        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Nothing. The passcode is never stored, sent, or saved by a password manager.</p></div>
-      </li>
-      <li class="js">
-        <div class="jn"><span>3</span></div>
-        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="24" r="7"/><path d="M23 24h17M34 24v6M39 24v4"/></svg>
-        <div class="jy"><h3>Your passcode becomes your key</h3><p>The app stretches your passcode through 600,000 rounds into an encryption key. That makes every guess slow for anyone trying to break in.</p></div>
-        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Nothing. The key exists only in memory while the app is open.</p></div>
-      </li>
-      <li class="js">
-        <div class="jn"><span>4</span></div>
-        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="21" width="26" height="19" rx="4"/><path d="M17 21v-5a7 7 0 0 1 14 0v5M24 28v5"/></svg>
-        <div class="jy"><h3>Log what you want</h3><p>Every time you save, your data is sealed with AES-256 encryption before it's stored on your device.</p></div>
-        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Someone holding your phone sees a locked container, not your entries.</p></div>
-      </li>
-      <li class="js">
-        <div class="jn"><span>5</span></div>
-        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 34h19a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0 0 16z"/><path d="M24 22v8M20 26l4-4 4 4"/></svg>
-        <div class="jy"><h3>Back up, if you choose</h3><p>Turn on backup and a sealed copy goes to your own Google Drive, in a folder only this app can touch.</p></div>
-        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Google sees a scrambled file: its name, size and date, never what's inside.</p></div>
-      </li>
-      <li class="js">
-        <div class="jn"><span>6</span></div>
-        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="10" width="13" height="24" rx="3"/><rect x="28" y="14" width="13" height="24" rx="3"/><path d="M21 20h6M24 17l3 3-3 3"/></svg>
-        <div class="jy"><h3>Switch phones</h3><p>On a new phone, connect your Drive and enter your passcode. Your data opens exactly as you left it.</p></div>
-        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Without your passcode, the backup stays unreadable, even to us and to Google.</p></div>
-      </li>
-      <li class="js">
-        <div class="jn"><span>7</span></div>
-        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><path d="M31 9a14 14 0 1 0 0 30 11.5 11.5 0 1 1 0-30z"/></svg>
-        <div class="jy"><h3>Step away</h3><p>The app locks after 10 minutes idle, and closing it forgets your passcode. After 10 wrong passcode attempts it wipes the data on that device.</p></div>
-        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>A lost or borrowed phone shows only the lock screen.</p></div>
-      </li>
-    </ol>
+    <span class="eyebrow">BRIEFING · DATA PROTECTION</span>
+    <h2 style="margin-top:6px">How your data moves</h2>
+    <div class="brief"><svg viewBox="0 0 1200 490" role="img" aria-labelledby="bft bfd">
+<title id="bft">How your data is protected</title>
+<desc id="bfd">Open the app on your device. First time: create a passcode; otherwise enter it. The passcode builds a key. Wrong passcode: rejected, ten misses wipe the device. Right passcode: the vault opens, you log, each save is sealed. If backup is on, Google gets only a scrambled file and a new phone restores with Drive plus passcode; if off, data stays on the device. Idle ten minutes: the app locks.</desc>
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" class="gl"/></pattern>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahp"/></marker>
+</defs>
+<rect width="1200" height="490" fill="url(#grid)"/>
+<path d="M200 75H250" class="w" marker-end="url(#ah)"/>
+<g class="d"><polygon points="300,27 348,75 300,123 252,75"/><text x="300" y="72" class="dt">FIRST</text><text x="300" y="89" class="dt">TIME?</text></g>
+<path d="M348 75H372V39H398" class="w" marker-end="url(#ah)"/><text x="352" y="30" class="lab yes">YES</text>
+<path d="M348 75H372V121H398" class="w" marker-end="url(#ah)"/><text x="352" y="140" class="lab no2">NO</text>
+<g class="n"><rect x="400" y="10" width="180" height="58" rx="10"/><text x="490.0" y="39" class="bt">CREATE CODE</text><text x="490.0" y="61" class="bs">memorized only</text></g>
+<g class="n"><rect x="400" y="92" width="180" height="58" rx="10"/><text x="490.0" y="121" class="bt">ENTER CODE</text><text x="490.0" y="143" class="bs">app keypad</text></g>
+<path d="M580 39H605V75H628" class="w" marker-end="url(#ah)"/><path d="M580 121H605V75" class="w"/>
+<g class="n"><rect x="630" y="40" width="180" height="70" rx="10"/><text x="720.0" y="69" class="bt">BUILD KEY</text><text x="720.0" y="91" class="bs">code × 600,000</text></g>
+<path d="M810 75H850" class="w" marker-end="url(#ah)"/>
+<g class="d"><polygon points="900,27 948,75 900,123 852,75"/><text x="900" y="72" class="dt">RIGHT</text><text x="900" y="89" class="dt">CODE?</text></g>
+<path d="M948 75H988" class="w bad" marker-end="url(#ah)"/><text x="958" y="66" class="lab no">NO</text>
+<g class="x"><rect x="990" y="40" width="190" height="70" rx="10"/><text x="1085.0" y="69" class="bt">REJECTED</text><text x="1085.0" y="91" class="bs">10 misses → wipe</text></g>
+<path d="M900 123V248" class="w" marker-end="url(#ah)"/><text x="908" y="190" class="lab yes">YES</text>
+<g class="n"><rect x="810" y="250" width="180" height="70" rx="10"/><text x="900.0" y="279" class="bt">OPEN VAULT</text><text x="900.0" y="301" class="bs">AES-256</text></g>
+<path d="M810 285H762" class="w" marker-end="url(#ah)"/>
+<g class="n"><rect x="580" y="250" width="180" height="70" rx="10"/><text x="670.0" y="279" class="bt">LOG + SAVE</text><text x="670.0" y="301" class="bs">sealed every save</text></g>
+<path d="M580 285H530" class="w" marker-end="url(#ah)"/>
+<g class="d"><polygon points="480,237 528,285 480,333 432,285"/><text x="480" y="282" class="dt">BACKUP</text><text x="480" y="299" class="dt">ON?</text></g>
+<path d="M432 285H332" class="w" marker-end="url(#ah)"/><text x="380" y="276" class="lab yes">YES</text>
+<g class="g"><rect x="130" y="250" width="200" height="70" rx="10"/><text x="230.0" y="279" class="bt">YOUR DRIVE</text><text x="230.0" y="301" class="bs">Google sees: noise</text></g>
+<path d="M230 320V398" class="w" marker-end="url(#ah)"/>
+<g class="g"><rect x="130" y="400" width="200" height="70" rx="10"/><text x="230.0" y="429" class="bt">NEW PHONE</text><text x="230.0" y="451" class="bs">Drive + code = back</text></g>
+<path d="M480 333V398" class="w" marker-end="url(#ah)"/><text x="488" y="370" class="lab no2">NO</text>
+<g class="n"><rect x="390" y="400" width="180" height="70" rx="10"/><text x="480.0" y="429" class="bt">DEVICE ONLY</text><text x="480.0" y="451" class="bs">nothing leaves</text></g>
+<path d="M900 320V398" class="w dash" marker-end="url(#ah)"/>
+<g class="n"><rect x="810" y="400" width="180" height="70" rx="10"/><text x="900.0" y="429" class="bt">WALK AWAY</text><text x="900.0" y="451" class="bs">10 min → locked</text></g>
+<g class="tag"><rect x="20" y="40" width="180" height="70" rx="10"/><text x="110" y="69" class="bt">OPEN APP</text><text x="110" y="91" class="bs">runs on your device</text></g>
+<text x="20" y="140" class="cap">WE SEE: NOTHING · NO ACCOUNT · NO SERVER</text>
+</svg></div>
   </div>
 </section>
 
