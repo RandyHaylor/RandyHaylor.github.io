@@ -57,6 +57,16 @@ ol.flow{list-style:none;margin:0;padding:0;display:grid}
 .arrow::after{content:"";grid-area:1/1;align-self:end;border:6px solid transparent;border-top-color:currentColor;margin-bottom:-10px}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .br{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-align:center;padding:4px 0}
+
+.journey{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:0;position:relative}
+.journey::before{content:"";position:absolute;left:21px;top:20px;bottom:20px;width:2px;background:var(--moon);opacity:.35}
+.js{display:grid;grid-template-columns:44px 56px minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center;padding:14px 0}
+.jn span{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--moon);color:#fff;font:700 1.1rem var(--display)}
+.ji{width:52px;height:52px;fill:none;stroke:var(--moon);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
+.jy h3{font-size:1.15rem}.jy p{color:var(--muted);margin-top:4px}
+.jo{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--seal);border-radius:10px;padding:10px 14px}
+.jo p{font-size:.93rem;margin-top:2px}
+@media (max-width:760px){.js{grid-template-columns:44px minmax(0,1fr);align-items:start}.ji{display:none}.jo{grid-column:2}}
 /* risk table */
 .tbl{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:820px}
@@ -94,64 +104,52 @@ footer a{color:var(--moon)}
 
 <section style="padding-top:20px">
   <div class="wrap">
-    <span class="eyebrow">Flowchart · exact parameters from the current code</span>
-    <h2 style="margin-top:6px">Save path and unlock path</h2>
-    <div class="legend">
-      <span><i style="border:2px solid var(--moon)"></i>Built</span>
-      <span><i style="border:2px dashed var(--warn)"></i>Planned</span>
-      <span><i style="border:2px solid var(--moon);border-radius:2px 2px 8px 8px;background:var(--well)"></i>Storage</span>
-      <span><i style="border:2px solid var(--risk)"></i>Failure branch</span>
-    </div>
-    <div class="lanes">
-      <div class="lane">
-        <h3>Save <span>runs on every change</span></h3>
-        <ol class="flow">
-          <li class="node"><span class="n">1</span><div class="t">Passcode from secure keypad <span class="b">Built</span></div><div class="spec">DOM buttons, no &lt;input&gt; · P held in JS memory only · never written to disk · cleared on lock or reload</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node"><span class="n">2</span><div class="t">Load or create salt <span class="b">Built</span></div><div class="spec">S = <b>getRandomValues(32 B)</b> on first save · stored as plaintext under <b>user-salt</b> · reused afterward</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node"><span class="n">3</span><div class="t">Derive key <span class="b">Built</span></div><div class="spec">K = <b>PBKDF2-HMAC-SHA-256</b>(P, S, <b>600,000</b> it) → AES-256-GCM CryptoKey · <b>extractable: false</b> · usages: encrypt, decrypt</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node plan"><span class="n">3a</span><div class="t">Split keys <span class="p">Planned</span></div><div class="spec">K<sub>enc</sub>, K<sub>commit</sub> = <b>HKDF-SHA-256</b>(K<sub>master</sub>, info) · one key per purpose · KDF → <b>Argon2id</b> when native in all major browsers</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node"><span class="n">4</span><div class="t">Fresh IV <span class="b">Built</span></div><div class="spec">IV = <b>getRandomValues(12 B)</b> per save · never cached or reused</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node"><span class="n">5</span><div class="t">Encrypt + authenticate <span class="b">Built</span></div><div class="spec">C‖T = <b>AES-256-GCM</b>(K, IV, JSON(userData)) · T = 16 B tag</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node plan"><span class="n">5a</span><div class="t">Bind header, commit to key <span class="p">Planned</span></div><div class="spec">AAD = header {format, kdf, iterations, salt} → blocks downgrade · commit = <b>HMAC-SHA-256</b>(K<sub>commit</sub>, header‖IV‖C)</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node store"><span class="n">6</span><div class="t">Store on device <span class="b">Built</span></div><div class="spec">IndexedDB <b>user-data-encrypted</b> = {salt, iv, ciphertext, version} · version is the data schema today; crypto params move into the header (5a)</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node"><span class="n">7</span><div class="t">Optional Drive backup <span class="b">Built</span></div><div class="spec">same record as <b>.btenc</b> → folder <b>body-tracker-user-data</b> · OAuth scope <b>drive.file</b> (app-created files only) · newer-file check first</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node plan"><span class="n">7a</span><div class="t">Hide metadata <span class="p">Planned</span></div><div class="spec">pad ciphertext to fixed size buckets · no timestamp in file name · Drive token sealed under K</div></li>
-        </ol>
-      </div>
-      <div class="lane">
-        <h3>Unlock <span>app open or new device</span></h3>
-        <ol class="flow">
-          <li class="node"><span class="n">1</span><div class="t">Passcode from secure keypad <span class="b">Built</span></div><div class="spec">same keypad · no biometrics, keychain or password-manager path exists</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node store"><span class="n">2</span><div class="t">Read record <span class="b">Built</span></div><div class="spec">from IndexedDB, or a downloaded <b>.btenc</b> on a new device · salt S comes with it</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node"><span class="n">3</span><div class="t">Re-derive key <span class="b">Built</span></div><div class="spec">K = PBKDF2-HMAC-SHA-256(P, S, 600,000) · key exists only in memory, non-extractable</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node plan"><span class="n">3a</span><div class="t">Verify commitment first <span class="p">Planned</span></div><div class="spec">recompute HMAC · mismatch → reject before decrypt</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node"><span class="n">4</span><div class="t">Decrypt + verify tag <span class="b">Built</span></div><div class="spec">userData = AES-256-GCM-Decrypt(K, IV, C‖T) · any bit changed → tag fails</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="split">
-            <div class="node fail"><span class="n">✕</span><div class="t">Tag fails</div><div class="spec">wrong passcode or tampered file · counter +1 · <b>10 failures → local data wiped</b></div></div>
-            <div class="node"><span class="n">✓</span><div class="t">Tag valid</div><div class="spec">plaintext in memory only · UI loads</div></div>
-          </li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node"><span class="n">5</span><div class="t">Session <span class="b">Built</span></div><div class="spec">idle <b>10 min</b> → lock, P cleared · reload → P gone, re-enter</div></li>
-          <li class="arrow" aria-hidden="true"></li>
-          <li class="node plan"><span class="n">6</span><div class="t">Passcode policy <span class="p">Planned</span></div><div class="spec">strength meter + higher minimum (today: ≥ 8 chars) · offline guessing is the main residual risk</div></li>
-        </ol>
-        <p class="br" style="margin-top:14px">Server side: none. No account, no key escrow, no recovery.</p>
-      </div>
-    </div>
+    <span class="eyebrow">How your data stays yours, step by step</span>
+    <h2 style="margin-top:6px">From opening the app to switching phones</h2>
+    <ol class="journey">
+      <li class="js">
+        <div class="jn"><span>1</span></div>
+        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="6" width="20" height="36" rx="4"/><path d="M21 37h6"/></svg>
+        <div class="jy"><h3>Open the app</h3><p>The app loads into your browser and runs on your device. There is no Body Tracker account and no Body Tracker server holding your data.</p></div>
+        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Nothing. Your data never goes to us.</p></div>
+      </li>
+      <li class="js">
+        <div class="jn"><span>2</span></div>
+        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="5"/><path d="M15 18h2M23 18h2M31 18h2M15 25h2M23 25h2M31 25h2M19 32h10"/></svg>
+        <div class="jy"><h3>Create or enter your passcode</h3><p>First time: create a strong passcode on the app's own keypad. Returning: enter it to open your encrypted container. Nothing you type goes through your phone's keyboard.</p></div>
+        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Nothing. The passcode is never stored, sent, or saved by a password manager.</p></div>
+      </li>
+      <li class="js">
+        <div class="jn"><span>3</span></div>
+        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="24" r="7"/><path d="M23 24h17M34 24v6M39 24v4"/></svg>
+        <div class="jy"><h3>Your passcode becomes your key</h3><p>The app stretches your passcode through 600,000 rounds into an encryption key. That makes every guess slow for anyone trying to break in.</p></div>
+        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Nothing. The key exists only in memory while the app is open.</p></div>
+      </li>
+      <li class="js">
+        <div class="jn"><span>4</span></div>
+        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="21" width="26" height="19" rx="4"/><path d="M17 21v-5a7 7 0 0 1 14 0v5M24 28v5"/></svg>
+        <div class="jy"><h3>Log what you want</h3><p>Every time you save, your data is sealed with AES-256 encryption before it's stored on your device.</p></div>
+        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Someone holding your phone sees a locked container, not your entries.</p></div>
+      </li>
+      <li class="js">
+        <div class="jn"><span>5</span></div>
+        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 34h19a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0 0 16z"/><path d="M24 22v8M20 26l4-4 4 4"/></svg>
+        <div class="jy"><h3>Back up, if you choose</h3><p>Turn on backup and a sealed copy goes to your own Google Drive, in a folder only this app can touch.</p></div>
+        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Google sees a scrambled file: its name, size and date, never what's inside.</p></div>
+      </li>
+      <li class="js">
+        <div class="jn"><span>6</span></div>
+        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="10" width="13" height="24" rx="3"/><rect x="28" y="14" width="13" height="24" rx="3"/><path d="M21 20h6M24 17l3 3-3 3"/></svg>
+        <div class="jy"><h3>Switch phones</h3><p>On a new phone, connect your Drive and enter your passcode. Your data opens exactly as you left it.</p></div>
+        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>Without your passcode, the backup stays unreadable, even to us and to Google.</p></div>
+      </li>
+      <li class="js">
+        <div class="jn"><span>7</span></div>
+        <svg class="ji" viewBox="0 0 48 48" aria-hidden="true"><path d="M31 9a14 14 0 1 0 0 30 11.5 11.5 0 1 1 0-30z"/></svg>
+        <div class="jy"><h3>Step away</h3><p>The app locks after 10 minutes idle, and closing it forgets your passcode. After 10 wrong passcode attempts it wipes the data on that device.</p></div>
+        <div class="jo"><span class="eyebrow">What anyone else sees</span><p>A lost or borrowed phone shows only the lock screen.</p></div>
+      </li>
+    </ol>
   </div>
 </section>
 
@@ -203,7 +201,7 @@ footer a{color:var(--moon)}
       <div class="panel"><h3>No recovery</h3><p>Forgotten passcode = unreadable data. No escrow exists.</p></div>
       <div class="panel"><h3>Weak passcode</h3><p>Stretching slows guessing; it cannot fix low entropy.</p></div>
       <div class="panel"><h3>Web delivery</h3><p>Code loads from the site; Google's sign-in script shares the page when Drive is used.</p></div>
-      <div class="panel"><h3>Drive metadata</h3><p>Names, sizes, times visible to Google until 7a ships.</p></div>
+      <div class="panel"><h3>Drive metadata</h3><p>Names, sizes, times visible to Google until planned padding ships.</p></div>
     </div>
   </div>
 </section>
