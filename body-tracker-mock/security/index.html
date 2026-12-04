@@ -76,6 +76,16 @@ ol.flow{list-style:none;margin:0;padding:0;display:grid}
 .who .y i{background:var(--seal)}.who .n i{background:var(--risk)}
 @media (max-width:900px){.story{grid-template-columns:repeat(3,minmax(0,1fr))}.story::before{display:none}.sc:nth-child(3)::after{display:none}}
 @media (max-width:520px){.story{grid-template-columns:repeat(2,minmax(0,1fr))}.sc:nth-child(3)::after{display:block}.sc:nth-child(even)::after{display:none}.sc svg{width:96px;height:96px}}
+
+.story2{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;overflow-x:auto}
+.story2 svg{display:block;width:100%;min-width:860px;height:auto}
+.story2 .a{fill:none;stroke:var(--moon);stroke-width:4;stroke-dasharray:2 9;stroke-linecap:round}
+.story2 .a.g{stroke:var(--seal)}
+.story2 .a.r{stroke:var(--risk);stroke-dasharray:2 7}
+.story2 .st{font:700 16px var(--display);text-anchor:middle;fill:var(--ink)}
+.story2 .ss{font:500 12.5px var(--body);text-anchor:middle;fill:var(--muted)}
+.story2 .bdg{fill:var(--well);stroke:var(--moon);stroke-width:2}
+.story2 .bdt{font:600 11.5px var(--mono);text-anchor:middle;fill:var(--ink)}
 /* risk table */
 .tbl{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:820px}
@@ -116,26 +126,44 @@ footer a{color:var(--moon)}
   <div class="wrap">
     <span class="eyebrow">How it works</span>
     <h2 style="margin-top:6px">Your data's journey</h2>
-    <ol class="story"><li class="sc"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="12" width="52" height="96" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
+    <div class="story2"><svg viewBox="0 18 1240 430" role="img" aria-labelledby="sgt sgd">
+<title id="sgt">Your data's journey</title>
+<desc id="sgd">You open the app on your phone, enter the code that lives only in your head on the app's own keypad, and your data is locked in an encrypted safe on your phone. From there it can be saved as an encrypted file, or backed up automatically to your Google Drive, encrypted before it leaves. On a new phone, either the file or the Drive backup plus your code brings everything back.</desc>
+<defs><marker id="sa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--moon)"/></marker></defs>
+<path d="M138 170H202" class="a" marker-end="url(#sa)"/><path d="M318 170H382" class="a" marker-end="url(#sa)"/><path d="M498 170H572" class="a" marker-end="url(#sa)"/>
+<path d="M690 150C750 120 760 90 818 86" class="a" marker-end="url(#sa)"/><path d="M690 190C750 220 760 260 818 266" class="a" marker-end="url(#sa)"/>
+
+<g transform="translate(632 44)"><rect x="-108" y="-16" width="216" height="32" rx="16" class="bdg"/><text x="0" y="5" class="bdt">🔒 encrypted before it leaves</text></g><path d="M938 86C1000 90 1020 140 1072 158" class="a g" marker-end="url(#sa)"/><path d="M938 266C1000 262 1020 210 1072 186" class="a g" marker-end="url(#sa)"/>
+<g transform="translate(22 112)"><circle cx="58" cy="58" r="58" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><g transform="translate(2 2) scale(.93)"><rect x="34" y="12" width="52" height="96" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
 <rect x="41" y="24" width="38" height="66" rx="4" fill="var(--moon)" opacity=".18"/>
 <path d="M66 40a14 14 0 1 0 0 30 11 11 0 1 1 0-30z" fill="var(--moon)"/>
-<circle cx="60" cy="99" r="3.5" fill="var(--ink)"/></svg><b>Open the app</b><span>runs on your phone</span></li><li class="sc"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="54" cy="52" r="30" fill="#f1c9a5" stroke="var(--ink)" stroke-width="4"/>
+<circle cx="60" cy="99" r="3.5" fill="var(--ink)"/></g></g><text x="80" y="254" class="st">Open the app</text><text x="80" y="274" class="ss">runs on your phone</text>
+<g transform="translate(202 112)"><circle cx="58" cy="58" r="58" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><g transform="translate(2 2) scale(.93)"><circle cx="54" cy="52" r="30" fill="#f1c9a5" stroke="var(--ink)" stroke-width="4"/>
 <path d="M28 44c4-18 40-24 52-4" fill="var(--ink)"/>
 <circle cx="46" cy="56" r="3" fill="var(--ink)"/><path d="M48 68q6 4 12 0" stroke="var(--ink)" stroke-width="3" fill="none"/>
 <path d="M78 22q14-8 22 6" stroke="var(--ink)" stroke-width="3" fill="none" stroke-dasharray="4 4"/>
-<g transform="translate(86 16)"><circle cx="8" cy="8" r="8" fill="#f2b632" stroke="var(--ink)" stroke-width="3"/><path d="M15 8h14M24 8v6M29 8v4" stroke="var(--ink)" stroke-width="3"/></g></svg><b>Your secret code</b><span>lives only in your head</span></li><li class="sc"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="18" y="26" width="84" height="62" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
+<g transform="translate(86 16)"><circle cx="8" cy="8" r="8" fill="#f2b632" stroke="var(--ink)" stroke-width="3"/><path d="M15 8h14M24 8v6M29 8v4" stroke="var(--ink)" stroke-width="3"/></g></g></g><text x="260" y="254" class="st">Your secret code</text><text x="260" y="274" class="ss">only in your head</text>
+<g transform="translate(382 112)"><circle cx="58" cy="58" r="58" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><g transform="translate(2 2) scale(.93)"><rect x="18" y="26" width="84" height="62" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
 <g fill="var(--moon)"><rect x="28" y="36" width="14" height="12" rx="3"/><rect x="48" y="36" width="14" height="12" rx="3"/><rect x="68" y="36" width="14" height="12" rx="3"/><rect x="28" y="54" width="14" height="12" rx="3"/><rect x="48" y="54" width="14" height="12" rx="3" fill="var(--seal)"/><rect x="68" y="54" width="14" height="12" rx="3"/><rect x="38" y="72" width="44" height="9" rx="3"/></g>
 <path d="M92 14l14 5v10c0 9-6 15-14 18-8-3-14-9-14-18V19z" fill="var(--seal)" stroke="var(--ink)" stroke-width="3"/>
-<path d="M86 29l5 5 8-9" stroke="#fff" stroke-width="3" fill="none"/></svg><b>Type it safely</b><span>nothing can snoop</span></li><li class="sc"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="20" y="18" width="80" height="80" rx="8" fill="var(--moon)" stroke="var(--ink)" stroke-width="4"/>
+<path d="M86 29l5 5 8-9" stroke="#fff" stroke-width="3" fill="none"/></g></g><text x="440" y="254" class="st">Type it safely</text><text x="440" y="274" class="ss">app keypad, no snooping</text>
+<g transform="translate(574 112)"><circle cx="58" cy="58" r="58" fill="var(--bg)" stroke="var(--moon)" stroke-width="3"/><g transform="translate(2 2) scale(.93)"><rect x="20" y="18" width="80" height="80" rx="8" fill="var(--moon)" stroke="var(--ink)" stroke-width="4"/>
 <rect x="30" y="28" width="60" height="60" rx="5" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>
 <circle cx="60" cy="58" r="16" fill="#fff" stroke="var(--ink)" stroke-width="3"/><path d="M60 46v8M60 62v8M48 58h8M64 58h8" stroke="var(--ink)" stroke-width="3"/>
-<rect x="26" y="98" width="14" height="8" fill="var(--ink)"/><rect x="80" y="98" width="14" height="8" fill="var(--ink)"/></svg><b>Locked in a safe</b><span>sealed every save</span></li><li class="sc"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 84h60a20 20 0 0 0 0-40 28 28 0 0 0-54-6 22 22 0 0 0-6 46z" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
-<text x="62" y="70" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="15" font-weight="700" fill="var(--muted)">#%&amp;@!</text>
-<g transform="translate(76 70)"><rect x="0" y="12" width="28" height="22" rx="4" fill="#f2b632" stroke="var(--ink)" stroke-width="3"/><path d="M6 12V6a8 8 0 0 1 16 0v6" fill="none" stroke="var(--ink)" stroke-width="3"/></g></svg><b>Backed up as gibberish</b><span>only you can unscramble</span></li><li class="sc"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="22" width="42" height="78" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="3.5" opacity=".45"/>
+<rect x="26" y="98" width="14" height="8" fill="var(--ink)"/><rect x="80" y="98" width="14" height="8" fill="var(--ink)"/></g></g><text x="632" y="254" class="st">Encrypted on your phone</text><text x="632" y="274" class="ss">AES-256, every save</text>
+<g transform="translate(820 28)"><circle cx="58" cy="58" r="58" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><g transform="translate(2 2) scale(.93)"><path d="M30 14h42l20 20v72H30z" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/><path d="M72 14v20h20" fill="none" stroke="var(--ink)" stroke-width="4"/>
+<text x="58" y="66" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" font-weight="700" fill="var(--muted)">.btenc</text>
+<g transform="translate(62 70)"><rect x="0" y="12" width="28" height="22" rx="4" fill="#f2b632" stroke="var(--ink)" stroke-width="3"/><path d="M6 12V6a8 8 0 0 1 16 0v6" fill="none" stroke="var(--ink)" stroke-width="3"/></g></g></g><text x="878" y="170" class="st">Save a file</text><text x="878" y="190" class="ss">encrypted, keep it anywhere</text>
+<g transform="translate(820 208)"><circle cx="58" cy="58" r="58" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><g transform="translate(2 2) scale(.93)"><path d="M30 84h60a20 20 0 0 0 0-40 28 28 0 0 0-54-6 22 22 0 0 0-6 46z" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
+<text x="62" y="70" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="15" font-weight="700" fill="var(--muted)">••••</text>
+<g transform="translate(76 70)"><rect x="0" y="12" width="28" height="22" rx="4" fill="#f2b632" stroke="var(--ink)" stroke-width="3"/><path d="M6 12V6a8 8 0 0 1 16 0v6" fill="none" stroke="var(--ink)" stroke-width="3"/></g></g></g><text x="878" y="350" class="st">Google Drive backup</text><text x="878" y="370" class="ss">automatic, encrypted</text>
+<g transform="translate(1074 114)"><circle cx="58" cy="58" r="58" fill="var(--bg)" stroke="var(--seal)" stroke-width="3"/><g transform="translate(2 2) scale(.93)"><rect x="22" y="22" width="42" height="78" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="3.5" opacity=".45"/>
 <path d="M58 60h12M66 55l5 5-5 5" stroke="var(--ink)" stroke-width="3" fill="none"/>
 <rect x="70" y="14" width="44" height="86" rx="9" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
-<circle cx="92" cy="56" r="14" fill="var(--seal)"/><path d="M85 56l5 5 9-10" stroke="#fff" stroke-width="3.5" fill="none"/></svg><b>New phone?</b><span>code = everything back</span></li></ol>
-    <div class="who"><b>Who can read your data?</b><ul><li class="y"><i>✓</i>You</li><li class="n"><i>✗</i>Body Tracker</li><li class="n"><i>✗</i>Google</li><li class="n"><i>✗</i>Phone thief</li><li class="n"><i>✗</i>Keylogger</li></ul></div>
+<circle cx="92" cy="56" r="14" fill="var(--seal)"/><path d="M85 56l5 5 9-10" stroke="#fff" stroke-width="3.5" fill="none"/></g></g><text x="1132" y="256" class="st">New phone</text><text x="1132" y="276" class="ss">file or Drive + your code</text>
+<text x="1132" y="314" class="ss">→ everything back</text><path d="M440 282 Q379 300 318 312" class="a r" marker-end="url(#sa)"/><path d="M440 282 Q440 300 440 312" class="a r" marker-end="url(#sa)"/><path d="M440 282 Q501 300 562 312" class="a r" marker-end="url(#sa)"/><g transform="translate(282 314)"><circle cx="36" cy="36" r="36" fill="var(--bg)" stroke="var(--risk)" stroke-width="3"/><g transform="translate(6 6) scale(.6)"><rect x="14" y="30" width="72" height="40" rx="7" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/><path d="M24 42h6M36 42h6M48 42h6M60 42h6M72 42h4M28 56h44" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></g><path d="M14 58L58 14" stroke="var(--risk)" stroke-width="5" stroke-linecap="round"/></g><text x="318" y="406" class="st" style="font-size:14px">Phone keyboard</text><text x="318" y="423" class="ss">never opens</text><g transform="translate(404 314)"><circle cx="36" cy="36" r="36" fill="var(--bg)" stroke="var(--risk)" stroke-width="3"/><g transform="translate(6 6) scale(.6)"><ellipse cx="50" cy="56" rx="18" ry="24" fill="#6b5a3a" stroke="var(--ink)" stroke-width="4"/><circle cx="50" cy="28" r="10" fill="#6b5a3a" stroke="var(--ink)" stroke-width="4"/><path d="M32 46l-14-8M32 58H14M32 70l-14 8M68 46l14-8M68 58h18M68 70l14 8M44 20l-6-8M56 20l6-8" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></g><path d="M14 58L58 14" stroke="var(--risk)" stroke-width="5" stroke-linecap="round"/></g><text x="440" y="406" class="st" style="font-size:14px">Keyloggers</text><text x="440" y="423" class="ss">no real keystrokes</text><g transform="translate(526 314)"><circle cx="36" cy="36" r="36" fill="var(--bg)" stroke="var(--risk)" stroke-width="3"/><g transform="translate(6 6) scale(.6)"><rect x="12" y="34" width="76" height="32" rx="7" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/><text x="50" y="60" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="22" font-weight="700" fill="var(--ink)">***</text><path d="M68 20l10 8-10 8" fill="none" stroke="var(--ink)" stroke-width="4"/></g><path d="M14 58L58 14" stroke="var(--risk)" stroke-width="5" stroke-linecap="round"/></g><text x="562" y="406" class="st" style="font-size:14px">Password managers</text><text x="562" y="423" class="ss">no field to save</text>
+</svg></div>
+    <div class="who"><b>Who can read your data?</b><ul><li class="y"><i>✓</i>You, in the app</li><li class="n"><i>✗</i>Body Tracker company (no server)</li><li class="n"><i>✗</i>Google</li><li class="n"><i>✗</i>Phone thief</li><li class="n"><i>✗</i>Keylogger</li></ul></div>
   </div>
 </section>
 
