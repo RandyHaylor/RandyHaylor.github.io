@@ -101,6 +101,11 @@ ol.flow{list-style:none;margin:0;padding:0;display:grid}
 .story2 .ss{font:500 12.5px var(--body);text-anchor:middle;fill:var(--muted)}
 .story2 .bdg{fill:var(--well);stroke:var(--moon);stroke-width:2}
 .story2 .bdt{font:600 11.5px var(--mono);text-anchor:middle;fill:var(--ink)}
+
+.story2 .alk{font-weight:700;fill:var(--seal)}
+.story2 .ban rect{fill:var(--seal)}.story2 .ban text{font:800 14px var(--display);letter-spacing:.06em;fill:#fff;text-anchor:middle}
+.encfirst{margin-top:10px;font-size:1.12rem;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--seal) 10%,transparent);border-left:5px solid var(--seal);max-width:none}
+.encfirst b{color:var(--seal)}
 /* risk table */
 .tbl{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:820px}
@@ -132,7 +137,7 @@ footer a{color:var(--moon)}
 
 <header class="wrap" style="padding-block:44px 8px">
   <span class="eyebrow">Body Tracker · your data, your key · in development</span>
-  <h1 style="margin-top:10px">Backs up itself. <span class="m">Restores anywhere.</span> <span class="s">Only you hold the key.</span></h1>
+  <h1 style="margin-top:10px"><span class="s">Encrypted first.</span> Then backed up. <span class="m">Only you hold the key.</span></h1>
   <p class="lede">No other tracker we've found does both:</p>
   <ul class="claims"><li>automatic backup and restore, with nobody else ever able to open your data</li><li>a keypad that keyloggers and password managers can't capture or save</li></ul>
 </header>
@@ -140,7 +145,6 @@ footer a{color:var(--moon)}
 <section style="padding-top:20px">
   <div class="wrap">
     <span class="eyebrow">How it works</span>
-    <h2 style="margin-top:6px">Where your data lives, and how it moves</h2>
     <div class="story2"><svg viewBox="0 0 1400 1000" role="img" aria-labelledby="mpt mpd">
 <title id="mpt">Map of how Body Tracker protects your data</title>
 <desc id="mpd">On your phone, your secret code is typed on a custom keypad that phone keyboards, keyloggers and password managers can't capture. It forges a key 600,000 times, which locks your data in an encrypted vault in the phone's storage; entries open in memory only while the app is unlocked and are re-sealed on every save. From the vault you can export or import an encrypted backup file, create password-protected reports, and automatically back up sealed copies to your own Google Drive, where a newer copy from another device is merged first. A new phone restores from Drive or a file plus your code.</desc>
@@ -178,9 +182,9 @@ footer a{color:var(--moon)}
 <text x="44" y="930" class="ss" style="text-anchor:start">idle 10 min → locks</text>
 <text x="44" y="950" class="ss" style="text-anchor:start">10 wrong codes → wipes</text>
 
-<path d="M372 668H630Q640 668 640 655V180Q640 165 655 165H704" class="a" marker-end="url(#sa)"/><text x="520" y="658" class="al">export</text>
+<path d="M372 668H630Q640 668 640 655V180Q640 165 655 165H704" class="a" marker-end="url(#sa)"/><text x="520" y="658" class="al alk">🔒 encrypted first → export</text>
 <path d="M706 196H662Q652 196 652 210V675Q652 690 637 690H374" class="a" marker-end="url(#sa)"/><text x="520" y="708" class="al">import</text>
-<path d="M368 728H616Q628 728 628 716V375Q628 360 643 360H704" class="a" marker-end="url(#sa)"/><text x="520" y="746" class="al">doctor report</text>
+<path d="M368 728H616Q628 728 628 716V375Q628 360 643 360H704" class="a" marker-end="url(#sa)"/><text x="520" y="746" class="al alk">🔒 encrypted first → doctor report</text>
 
 <g transform="translate(708 108)"><circle cx="52" cy="52" r="52" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><g transform="translate(2.08 2.08) scale(0.839)"><path d="M30 14h42l20 20v72H30z" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/><path d="M72 14v20h20" fill="none" stroke="var(--ink)" stroke-width="4"/><text x="58" y="62" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" font-weight="700" fill="var(--muted)">.btenc</text><g transform="translate(62 68)"><rect x="0" y="12" width="28" height="22" rx="4" fill="#f2b632" stroke="var(--ink)" stroke-width="3"/><path d="M6 12V6a8 8 0 0 1 16 0v6" fill="none" stroke="var(--ink)" stroke-width="3"/></g></g></g><text x="760" y="234" class="st">Encrypted backup file</text><text x="760" y="252" class="ss">yours to keep</text><g transform="translate(760 104)"><rect x="-38" y="-11" width="76" height="20" rx="10" class="tg p"/><text x="0" y="4" class="tgt p">In progress</text></g>
 <path d="M816 160H892" class="a" marker-end="url(#sa)"/>
@@ -196,7 +200,7 @@ footer a{color:var(--moon)}
 <text x="1230" y="330" class="st" style="fill:var(--seal)">→ everything back</text>
 <text x="1230" y="354" class="ss">nothing to set up with us</text>
 
-<path d="M362 742C470 790 640 790 764 778" class="a both" marker-end="url(#sa)"/><text x="510" y="870" class="al">every change: sealed + uploaded</text><text x="510" y="886" class="al">newer copies merged back</text>
+<path d="M362 742C470 790 640 790 764 778" class="a both" marker-end="url(#sa)"/><text x="510" y="870" class="al alk">🔒 encrypted first → uploaded</text><text x="510" y="886" class="al">newer copies merged back</text>
 <g transform="translate(778 718)"><circle cx="52" cy="52" r="52" fill="var(--bg)" stroke="var(--seal)" stroke-width="3"/><g transform="translate(2.08 2.08) scale(0.839)"><path d="M30 84h60a20 20 0 0 0 0-40 28 28 0 0 0-54-6 22 22 0 0 0-6 46z" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>
 <text x="62" y="70" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="15" font-weight="700" fill="var(--muted)">••••</text>
 <g transform="translate(76 70)"><rect x="0" y="12" width="28" height="22" rx="4" fill="#f2b632" stroke="var(--ink)" stroke-width="3"/><path d="M6 12V6a8 8 0 0 1 16 0v6" fill="none" stroke="var(--ink)" stroke-width="3"/></g></g></g><text x="830" y="844" class="st">Your Body Tracker folder</text><text x="830" y="862" class="ss">sealed copies only</text><g transform="translate(830 714)"><rect x="-38" y="-11" width="76" height="20" rx="10" class="tg b"/><text x="0" y="4" class="tgt b">Built</text></g>
@@ -204,7 +208,7 @@ footer a{color:var(--moon)}
 <g transform="translate(1058 648)"><circle cx="52" cy="52" r="52" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><g transform="translate(2.08 2.08) scale(0.839)"><path d="M24 30h28a18 18 0 0 1 18 18v40" fill="none" stroke="var(--moon)" stroke-width="7" stroke-linecap="round"/><path d="M24 92h20a26 26 0 0 0 26-26" fill="none" stroke="var(--seal)" stroke-width="7" stroke-linecap="round"/><path d="M60 82l10 14 10-14" fill="var(--ink)"/><circle cx="24" cy="30" r="8" fill="var(--moon)"/><circle cx="24" cy="92" r="8" fill="var(--seal)"/><path d="M84 30h16M92 22v16" stroke="var(--ink)" stroke-width="4"/></g></g><text x="1110" y="774" class="st">Another device newer?</text><text x="1110" y="792" class="ss">newer copy merged in first</text><g transform="translate(1110 644)"><rect x="-38" y="-11" width="76" height="20" rx="10" class="tg b"/><text x="0" y="4" class="tgt b">Built</text></g>
 <path d="M1112 640C1104 470 1110 300 1174 222" class="a g" marker-end="url(#sa)"/><text x="1210" y="470" class="al">restore from Drive</text>
 <g transform="translate(1040 600)"><rect x="0" y="-15" width="299.2" height="28" rx="14" class="eyeb"/><text x="14" y="4" class="eyet">👁 Google: sealed files, never contents</text></g>
-</svg></div>
+<g class="ban"><rect x="388" y="586" width="226" height="52" rx="12"/><text x="501" y="607">NOTHING LEAVES THIS PHONE</text><text x="501" y="627">UNENCRYPTED 🔒</text></g></svg></div>
     <div class="who"><b>Who can read your data?</b><ul><li class="y"><i>✓</i>You, in the app</li><li class="n"><i>✗</i>Body Tracker company (no server)</li><li class="n"><i>✗</i>Google</li><li class="n"><i>✗</i>Phone thief</li><li class="n"><i>✗</i>Keylogger</li></ul></div>
   </div>
 </section>
