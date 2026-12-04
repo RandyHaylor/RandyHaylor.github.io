@@ -27,8 +27,12 @@ small{color:var(--muted);font-size:.85rem}
 @media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){a.card{transition:none}}
 </style>
+<style id="btnav-css">.btnav{position:fixed;top:0;left:0;right:0;box-sizing:border-box;z-index:50;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(16px,4vw);background:light-dark(rgba(255,255,255,.92),rgba(20,18,30,.92));backdrop-filter:blur(8px);border-bottom:1px solid light-dark(#dcd9e6,#2a2638);font:500 15px "IBM Plex Sans",system-ui,sans-serif;color-scheme:light dark}.btnav a{color:light-dark(#16141f,#ece9f7);text-decoration:none;padding:8px 12px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center}.btnav .brand{font-weight:700;padding-left:0}.btnav .links{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}.btnav .links a:hover{background:light-dark(#efedf6,#1d1a2a)}.btnav a[aria-current=page]{background:#6a4fc4;color:#fff}.btnav a:focus-visible{outline:2px solid #6a4fc4;outline-offset:2px}body{margin-top:64px!important}html{scroll-padding-top:72px}@media(max-width:600px){.btnav{gap:4px;padding:6px 12px}.btnav .links{margin-left:0}body{margin-top:104px!important}}</style>
 </head>
 <body>
+<nav class="btnav" aria-label="Site"><a class="brand" href="./">☾ Body Tracker</a><div class="links"><a href="./" aria-current="page">Home</a><a href="./security/">Your data</a><a href="./cycle/">Mock UI</a><a href="./test/">Help us test</a></div></nav>
+
+
 <main>
   <span class="eyebrow">Body Tracker · in development</span>
   <h1>Body Tracker <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3.6A9 9 0 1 0 17 20.4 7.4 7.4 0 1 1 17 3.6Z" fill="currentColor"/></svg></h1>
