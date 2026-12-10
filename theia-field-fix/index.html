@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field spacing fix: before and after</title>
+<style>
+:root { color-scheme: light dark; --bg:#f6f5f1; --fg:#1b1f2a; --muted:#5d6475; --card:#fff; --line:#dcdcd6; --accent:#0e8fae; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0b0f19; --fg:#e6e9f0; --muted:#9aa3b5; --card:#141a29; --line:#263048; --accent:#3cc6ec; } }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.55 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+header { max-width:1400px; margin:0 auto; padding:40px 24px 8px; }
+h1 { font-size:30px; margin:0 0 8px; }
+header p { color:var(--muted); max-width:80ch; margin:6px 0; }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 0; }
+nav a { color:var(--accent); text-decoration:none; font-size:14px; padding:4px 10px; border:1px solid var(--line); border-radius:999px; }
+main { max-width:1400px; margin:0 auto; padding:8px 24px 64px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin:24px 0; }
+h2 { font-size:20px; margin:0 0 6px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+section > p { color:var(--muted); margin:0 0 14px; }
+.tag { font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--accent); color:#fff; }
+.tag.dim { background:var(--line); color:var(--muted); }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:12px 0; }
+@media (max-width:900px) { .pair { grid-template-columns:1fr; } }
+figure { margin:0; }
+figcaption { font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+img { width:100%; height:auto; border:1px solid var(--line); border-radius:8px; display:block; }
+</style></head>
+<body>
+<header>
+  <h1>Field spacing fix: before and after</h1>
+  <p>The fix for cramped and overlapping form fields across the New UI, made at the source. The three screens with the intended change come first. On the rest, only the top search box's placeholder text grew slightly.</p>
+  <p>Field-spacing fix (option A, narrowed), before and after, light and dark. Rendered from a local Vite dev server with a mocked API and a test user (me@example.com); no real data, sessions or tokens.</p>
+  <p>Not captured: step 7&#x27;s rule name field (the script didn&#x27;t scroll to it); it&#x27;s a plain text field, which this fix covers in the same way.</p>
+  <nav><a href="#rule-step6-alert">rule step6 alert</a><a href="#rule-step6-intervention">rule step6 intervention</a><a href="#intervention-dialog">intervention dialog</a><a href="#home">home</a><a href="#rules-list">rules list</a><a href="#interventions-page">interventions page</a><a href="#integrations">integrations</a><a href="#reports">reports</a><a href="#user-management">user management</a><a href="#guardrails">guardrails</a><a href="#dashboard">dashboard</a></nav>
+</header>
+<main>
+    <section id="rule-step6-alert">
+      <h2>Rule Step6 Alert <span class="tag">Intended change</span></h2>
+      <p>Rule builder step 6, Alert section. The Message text is no longer half hidden by the top border and has its left inset.</p>
+      <div class="pair">
+        <figure><figcaption>Before · light</figcaption><a href="rule-step6-alert-light-before.png"><img loading="lazy" src="rule-step6-alert-light-before.png" alt="rule-step6-alert light before"></a></figure>
+        <figure><figcaption>After · light</figcaption><a href="rule-step6-alert-light-after.png"><img loading="lazy" src="rule-step6-alert-light-after.png" alt="rule-step6-alert light after"></a></figure>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Before · dark</figcaption><a href="rule-step6-alert-dark-before.png"><img loading="lazy" src="rule-step6-alert-dark-before.png" alt="rule-step6-alert dark before"></a></figure>
+        <figure><figcaption>After · dark</figcaption><a href="rule-step6-alert-dark-after.png"><img loading="lazy" src="rule-step6-alert-dark-after.png" alt="rule-step6-alert dark after"></a></figure>
+      </div>
+    </section>
+    <section id="rule-step6-intervention">
+      <h2>Rule Step6 Intervention <span class="tag">Intended change</span></h2>
+      <p>Rule builder step 6, Intervention section. The &quot;Interventions to run&quot; label sits clear of its field; the setting&#x27;s &quot;normal&quot; has its left inset; the empty &quot;speed&quot; field&#x27;s label and error read cleanly.</p>
+      <div class="pair">
+        <figure><figcaption>Before · light</figcaption><a href="rule-step6-intervention-light-before.png"><img loading="lazy" src="rule-step6-intervention-light-before.png" alt="rule-step6-intervention light before"></a></figure>
+        <figure><figcaption>After · light</figcaption><a href="rule-step6-intervention-light-after.png"><img loading="lazy" src="rule-step6-intervention-light-after.png" alt="rule-step6-intervention light after"></a></figure>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Before · dark</figcaption><a href="rule-step6-intervention-dark-before.png"><img loading="lazy" src="rule-step6-intervention-dark-before.png" alt="rule-step6-intervention dark before"></a></figure>
+        <figure><figcaption>After · dark</figcaption><a href="rule-step6-intervention-dark-after.png"><img loading="lazy" src="rule-step6-intervention-dark-after.png" alt="rule-step6-intervention dark after"></a></figure>
+      </div>
+    </section>
+    <section id="intervention-dialog">
+      <h2>Intervention Dialog <span class="tag">Intended change</span></h2>
+      <p>Edit intervention dialog. Field labels sit in the outline&#x27;s notch instead of on the border, with values inset.</p>
+      <div class="pair">
+        <figure><figcaption>Before · light</figcaption><a href="intervention-dialog-light-before.png"><img loading="lazy" src="intervention-dialog-light-before.png" alt="intervention-dialog light before"></a></figure>
+        <figure><figcaption>After · light</figcaption><a href="intervention-dialog-light-after.png"><img loading="lazy" src="intervention-dialog-light-after.png" alt="intervention-dialog light after"></a></figure>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Before · dark</figcaption><a href="intervention-dialog-dark-before.png"><img loading="lazy" src="intervention-dialog-dark-before.png" alt="intervention-dialog dark before"></a></figure>
+        <figure><figcaption>After · dark</figcaption><a href="intervention-dialog-dark-after.png"><img loading="lazy" src="intervention-dialog-dark-after.png" alt="intervention-dialog dark after"></a></figure>
+      </div>
+    </section>
+    <section id="home">
+      <h2>Home <span class="tag dim">Side effect only</span></h2>
+      <p>Home with Getting started and quick actions. Unchanged (the only difference is the top search placeholder, now Vuetify&#x27;s size).</p>
+      <div class="pair">
+        <figure><figcaption>Before · light</figcaption><a href="home-light-before.png"><img loading="lazy" src="home-light-before.png" alt="home light before"></a></figure>
+        <figure><figcaption>After · light</figcaption><a href="home-light-after.png"><img loading="lazy" src="home-light-after.png" alt="home light after"></a></figure>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Before · dark</figcaption><a href="home-dark-before.png"><img loading="lazy" src="home-dark-before.png" alt="home dark before"></a></figure>
+        <figure><figcaption>After · dark</figcaption><a href="home-dark-after.png"><img loading="lazy" src="home-dark-after.png" alt="home dark after"></a></figure>
+      </div>
+    </section>
+    <section id="rules-list">
+      <h2>Rules List <span class="tag dim">Side effect only</span></h2>
+      <p>Rules list. Unchanged apart from the top search placeholder.</p>
+      <div class="pair">
+        <figure><figcaption>Before · light</figcaption><a href="rules-list-light-before.png"><img loading="lazy" src="rules-list-light-before.png" alt="rules-list light before"></a></figure>
+        <figure><figcaption>After · light</figcaption><a href="rules-list-light-after.png"><img loading="lazy" src="rules-list-light-after.png" alt="rules-list light after"></a></figure>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Before · dark</figcaption><a href="rules-list-dark-before.png"><img loading="lazy" src="rules-list-dark-before.png" alt="rules-list dark before"></a></figure>
+        <figure><figcaption>After · dark</figcaption><a href="rules-list-dark-after.png"><img loading="lazy" src="rules-list-dark-after.png" alt="rules-list dark after"></a></figure>
+      </div>
+    </section>
+    <section id="interventions-page">
+      <h2>Interventions Page <span class="tag dim">Side effect only</span></h2>
+      <p>Interventions page list. Unchanged apart from the top search placeholder.</p>
+      <div class="pair">
+        <figure><figcaption>Before · light</figcaption><a href="interventions-page-light-before.png"><img loading="lazy" src="interventions-page-light-before.png" alt="interventions-page light before"></a></figure>
+        <figure><figcaption>After · light</figcaption><a href="interventions-page-light-after.png"><img loading="lazy" src="interventions-page-light-after.png" alt="interventions-page light after"></a></figure>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Before · dark</figcaption><a href="interventions-page-dark-before.png"><img loading="lazy" src="interventions-page-dark-before.png" alt="interventions-page dark before"></a></figure>
+        <figure><figcaption>After · dark</figcaption><a href="interventions-page-dark-after.png"><img loading="lazy" src="interventions-page-dark-after.png" alt="interventions-page dark after"></a></figure>
+      </div>
+    </section>
+    <section id="integrations">
+      <h2>Integrations <span class="tag dim">Side effect only</span></h2>
+      <p>Integrations. Unchanged apart from the top search placeholder.</p>
+      <div class="pair">
+        <figure><figcaption>Before · light</figcaption><a href="integrations-light-before.png"><img loading="lazy" src="integrations-light-before.png" alt="integrations light before"></a></figure>
+        <figure><figcaption>After · light</figcaption><a href="integrations-light-after.png"><img loading="lazy" src="integrations-light-after.png" alt="integrations light after"></a></figure>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Before · dark</figcaption><a href="integrations-dark-before.png"><img loading="lazy" src="integrations-dark-before.png" alt="integrations dark before"></a></figure>
+        <figure><figcaption>After · dark</figcaption><a href="integrations-dark-after.png"><img loading="lazy" src="integrations-dark-after.png" alt="integrations dark after"></a></figure>
+      </div>
+    </section>
+    <section id="reports">
+      <h2>Reports <span class="tag dim">Side effect only</span></h2>
+      <p>Reports. Only the &quot;Search reports&quot; placeholder changed size.</p>
+      <div class="pair">
+        <figure><figcaption>Before · light</figcaption><a href="reports-light-before.png"><img loading="lazy" src="reports-light-before.png" alt="reports light before"></a></figure>
+        <figure><figcaption>After · light</figcaption><a href="reports-light-after.png"><img loading="lazy" src="reports-light-after.png" alt="reports light after"></a></figure>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Before · dark</figcaption><a href="reports-dark-before.png"><img loading="lazy" src="reports-dark-before.png" alt="reports dark before"></a></figure>
+        <figure><figcaption>After · dark</figcaption><a href="reports-dark-after.png"><img loading="lazy" src="reports-dark-after.png" alt="reports dark after"></a></figure>
+      </div>
+    </section>
+    <section id="user-management">
+      <h2>User Management <span class="tag dim">Side effect only</span></h2>
+      <p>User Management. Only its search field&#x27;s placeholder changed size.</p>
+      <div class="pair">
+        <figure><figcaption>Before · light</figcaption><a href="user-management-light-before.png"><img loading="lazy" src="user-management-light-before.png" alt="user-management light before"></a></figure>
+        <figure><figcaption>After · light</figcaption><a href="user-management-light-after.png"><img loading="lazy" src="user-management-light-after.png" alt="user-management light after"></a></figure>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Before · dark</figcaption><a href="user-management-dark-before.png"><img loading="lazy" src="user-management-dark-before.png" alt="user-management dark before"></a></figure>
+        <figure><figcaption>After · dark</figcaption><a href="user-management-dark-after.png"><img loading="lazy" src="user-management-dark-after.png" alt="user-management dark after"></a></figure>
+      </div>
+    </section>
+    <section id="guardrails">
+      <h2>Guardrails <span class="tag dim">Side effect only</span></h2>
+      <p>Guardrails. Unchanged apart from the top search placeholder.</p>
+      <div class="pair">
+        <figure><figcaption>Before · light</figcaption><a href="guardrails-light-before.png"><img loading="lazy" src="guardrails-light-before.png" alt="guardrails light before"></a></figure>
+        <figure><figcaption>After · light</figcaption><a href="guardrails-light-after.png"><img loading="lazy" src="guardrails-light-after.png" alt="guardrails light after"></a></figure>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Before · dark</figcaption><a href="guardrails-dark-before.png"><img loading="lazy" src="guardrails-dark-before.png" alt="guardrails dark before"></a></figure>
+        <figure><figcaption>After · dark</figcaption><a href="guardrails-dark-after.png"><img loading="lazy" src="guardrails-dark-after.png" alt="guardrails dark after"></a></figure>
+      </div>
+    </section>
+    <section id="dashboard">
+      <h2>Dashboard <span class="tag dim">Side effect only</span></h2>
+      <p>Dashboard overview. Unchanged apart from the top search placeholder.</p>
+      <div class="pair">
+        <figure><figcaption>Before · light</figcaption><a href="dashboard-light-before.png"><img loading="lazy" src="dashboard-light-before.png" alt="dashboard light before"></a></figure>
+        <figure><figcaption>After · light</figcaption><a href="dashboard-light-after.png"><img loading="lazy" src="dashboard-light-after.png" alt="dashboard light after"></a></figure>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Before · dark</figcaption><a href="dashboard-dark-before.png"><img loading="lazy" src="dashboard-dark-before.png" alt="dashboard dark before"></a></figure>
+        <figure><figcaption>After · dark</figcaption><a href="dashboard-dark-after.png"><img loading="lazy" src="dashboard-dark-after.png" alt="dashboard dark after"></a></figure>
+      </div>
+    </section>
+</main>
+</body></html>
