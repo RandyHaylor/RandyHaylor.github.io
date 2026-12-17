@@ -165,6 +165,10 @@
     <label class="row">Starting level
       <select id="startLevel"></select>
     </label>
+    <label class="row">
+      <span>Show quotes</span>
+      <input type="checkbox" id="showQuotes" class="switch" checked>
+    </label>
     <label class="row" id="beyondRow">
       <span>Allow speed to increase above maximum</span>
       <input type="checkbox" id="beyondMax" class="switch">
@@ -609,6 +613,7 @@ function quotePlayNext() {
   if (qQueue.length) setTimeout(() => { if (qAnim === a && !qFading) quoteFadeQuick(); }, 1200);
 }
 const showQuote = () => {
+  if (!$('showQuotes').checked) return; // "Show quotes" setting off
   qQueue.push(nextQuote());
   if (!qAnim) quotePlayNext();
   else if (!qFading) quoteFadeQuick();
