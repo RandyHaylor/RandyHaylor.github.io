@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Musk Snake</title>
+<!-- Comic Neue, for systems without Comic Sans MS (most Linux); Press Start 2P, the blocky title. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Press+Start+2P&display=block">
+<style>
+  html, body { height:100%; }
+  body { margin:0; background:#111; color:#ccc; font:14px sans-serif; overflow:hidden;
+         display:flex; flex-direction:column; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  /* Dark panels, thin teal borders, rounded corners. */
+  button { background:#1b1b1b; color:#ccc; border:1px solid teal; border-radius:8px;
+           padding:6px 14px; font:14px sans-serif; cursor:pointer; }
+  button:hover { background:teal; color:#fff; }
+  /* Play area: fills the space above the footer; the board is centered in it. */
+  #play { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+  #pauseHint { font:11px sans-serif; color:#6aa; }
+  #boardWrap { position:relative; }
+  #board { display:block; background:#2e2e2e; border:1px solid teal; border-radius:12px; }
+  /* Pop-ups over the board: pause menu and game over. */
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+  .overlay[hidden] { display:none; }
+  .overlay .msg, .overlay button { text-align:center; max-width:90%; }
+  .overlay .msg { font:bold 32px 'Comic Sans MS','Comic Neue',cursive; color:teal; text-shadow:0 0 8px #000; }
+  .overlay .row { display:flex; gap:12px; }
+  .overlay button { font:bold 20px 'Comic Sans MS','Comic Neue',cursive; padding:10px 28px; }
+  /* Quote pop-up: plain text over the snake's head (placed each frame), faded in and out by script. */
+  #quote { position:absolute; width:max-content; max-width:70%; pointer-events:none;
+           font:bold 16px 'Comic Sans MS','Comic Neue',cursive; color:#fff; text-align:center; opacity:0;
+           text-shadow:0 0 4px #000, 0 0 8px #000, 1px 1px 0 #000; }
+  #gameOver { background:#111a; border-radius:12px; }
+  /* Footer: stats, title, d-pad. */
+  #bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 10px 12px;
+         width:100%; max-width:560px; box-sizing:border-box; margin:0 auto; }
+  /* Left: title with the stats under it. Right: d-pad. */
+  #info { display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+  #stats { display:flex; gap:6px; }
+  .stat { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:52px; padding:6px 10px;
+          background:linear-gradient(135deg,#1b2b2b,#1b1b1b); border:1px solid teal; border-radius:8px; }
+  .stat .label { font-size:clamp(9px,2.2vw,12px); letter-spacing:0.08em; text-transform:uppercase; color:#6aa; }
+  .stat .num { display:inline-block; font:clamp(12px,3vw,20px) 'Press Start 2P',monospace; color:#eee; font-variant-numeric:tabular-nums; }
+  .stat.best { box-shadow:0 0 8px rgba(0,128,128,0.35); }
+  .stat.best .num { color:teal; text-shadow:0 0 8px rgba(0,128,128,0.7); }
+  #title { font:clamp(14px,4vw,30px)/1.5 'Press Start 2P',monospace; color:teal; letter-spacing:2px; white-space:nowrap;
+           text-shadow:0 0 12px rgba(0,128,128,0.6); }
+  /* D-pad: four buttons in a 3x3 grid. */
+  #dpad { display:grid; grid-template-columns:repeat(3,64px); grid-template-rows:repeat(3,64px); gap:4px; flex-shrink:0; }
+  #dpad button { padding:0; font-size:28px; border-radius:12px; }
+  #dpad [data-d="up"] { grid-area:1/2; } #dpad [data-d="left"] { grid-area:2/1; }
+  #dpad [data-d="right"] { grid-area:2/3; } #dpad [data-d="down"] { grid-area:3/2; }
+</style>
+<body>
+<div id="play">
+  <div id="pauseHint">tap game screen to pause</div>
+  <div id="boardWrap">
+    <canvas id="board"></canvas>
+    <div id="quote"></div>
+    <div id="pauseMenu" class="overlay" hidden>
+      <div class="msg">paused</div>
+      <div class="row"><button id="resume">Resume</button><button id="restart">Restart</button></div>
+    </div>
+    <div id="gameOver" class="overlay" hidden>
+      <div class="msg" id="loseMsg">Embarrassed on Stage!</div>
+      <button id="retry">Free Bailout</button>
+    </div>
+  </div>
+</div>
+<div id="bar">
+  <div id="info">
+  <div id="title">MUSK SNAKE</div>
+  <div id="stats">
+    <div class="stat"><span class="label">score</span><span id="score" class="num">$0m</span></div>
+    <div class="stat"><span class="label">level</span><span id="level" class="num">1</span></div>
+    <div class="stat best"><span class="label">top</span><span id="bestScore" class="num">$0m</span></div>
+  </div>
+  </div>
+  <div id="dpad">
+    <button data-d="up">▲</button><button data-d="left">◀</button>
+    <button data-d="right">▶</button><button data-d="down">▼</button>
+  </div>
+</div>
+<div id="start" style="position:fixed;inset:0;background:#111d;z-index:2">
+  <div id="ready" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,86vw);box-sizing:border-box;padding:20px 24px;background:#1b1b1b;border:1px solid teal;border-radius:12px;font:15px/1.5 sans-serif">
+    <h2 style="margin:0 0 10px;font-family:'Comic Sans MS','Comic Neue',cursive;color:teal">How to play</h2>
+    <ul style="margin:0 0 14px;padding-left:20px">
+      <li>Steer the snake with the <b>arrow keys</b>, <b>W A S D</b> or the on-screen <b>d-pad</b>.</li>
+      <li>Eat the money to grow and score.</li>
+      <li>Hitting a wall or yourself ends the game.</li>
+    </ul>
+    <h2 style="margin:0 0 10px;font-family:'Comic Sans MS','Comic Neue',cursive;color:teal">Controls</h2>
+    <ul style="margin:0 0 18px;padding-left:20px">
+      <li>Tap anywhere in the game screen to pause or resume.</li>
+      <li>Tap Start game to begin.</li>
+    </ul>
+    <div style="text-align:center">
+      <button id="startGame" style="font:bold 24px 'Comic Sans MS','Comic Neue',cursive;padding:12px 32px">Start game</button>
+    </div>
+  </div>
+</div>
+<script>
+// Portrait grid; CELL is sized to fit the screen.
+const COLS = 10, ROWS = 15;
+let CELL = 40;
+const board = document.getElementById('board');
+const g = board.getContext('2d');
+const $ = (id) => document.getElementById(id);
+const pauseMenu = $('pauseMenu'), gameOver = $('gameOver');
+// Fit the board in the space above the footer.
+const fit = () => {
+  const play = $('play'), hint = $('pauseHint');
+  const w = play.clientWidth - 12, h = play.clientHeight - hint.offsetHeight - 16;
+  CELL = Math.max(10, Math.floor(Math.min(w / COLS, h / ROWS)));
+  board.width = COLS * CELL; board.height = ROWS * CELL;
+  if (snake) draw();
+};
+// A quick swell and glow, eased in and out.
+const pulse = (el) => el.animate(
+  [{ transform: 'scale(1)', filter: 'brightness(1)' },
+   { transform: 'scale(1.6)', filter: 'brightness(2)', offset: 0.35 },
+   { transform: 'scale(1)', filter: 'brightness(1)' }],
+  { duration: 600, easing: 'ease-in-out' });
+// Level starts at 1 and goes up one every $10m; each level adds 0.5 blocks per second
+// to the starting speed of 2.5.
+const BASE_SPEED = 2.5, SPEED_PER_LEVEL = 0.5;
+const game = {
+  speed: BASE_SPEED, // moves per second
+  level: 1,
+  setSpeed(s) { this.speed = Math.max(1, s); },
+  setLevel(l) { this.level = l; this.speed = BASE_SPEED + SPEED_PER_LEVEL * (l - 1); },
+};
+window.game = game;
+
+let snake, dir, food, score;
+let prev = [], t = 0; // snake before the last step; slide progress (see step)
+let steps = 0; // steps taken this game; steps + t is how far the head has traveled, in blocks
+const SEG = 24; // painted midsection slices per block
+let trail = [], lastEdge = null; // painted midsection slices; where the shoulders last painted
+let lastH = 1; // last horizontal direction (1 right, -1 left), for mirroring the bite
+let dead = false; // game over: show the dead face
+let eaten = null; // dollar just eaten, shown behind the bite face until the head is halfway in
+const turns = []; // queued direction changes
+// Tile images: dollar tiles for food, body tiles for the snake.
+const img = (src) => Object.assign(new Image(), { src });
+const IMG = {
+  dollar: [0, 1, 2, 3].map((n) => img(`dollar-tiles/Dollar-${n}.png`)),
+  body: [0, 1, 2].map((n) => img(`body-tiles/Body-${n}.png`)),
+  head: img('body-tiles/Head.png'),
+  headBite: img('body-tiles/Head-Bite.png'),
+  headDead: img('body-tiles/Head-Dead.png'),};
+// Each food gets a random dollar tile (v), never on the snake.
+const place = () => {
+  let p;
+  do p = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * ROWS), v: Math.floor(Math.random() * IMG.dollar.length) };
+  while (snake && snake.some((s) => s.x === p.x && s.y === p.y));
+  return p;
+};
+let bestScore = 0; // best for this page session
+const money = (n) => `$${n}m`;
+const reset = () => { turns.length = 0; snake = [{ x: 4, y: 10 }, { x: 3, y: 10 }, { x: 2, y: 10 }]; dir = { x: 1, y: 0 }; food = place(); score = 0; game.setLevel(1); steps = 0; trail = []; lastEdge = null; eaten = null; lastH = 1; dead = false; prev = snake.map((s) => ({ ...s })); t = 1; };
+reset();
+fit(); addEventListener('resize', fit);
+document.fonts.ready.then(fit); // the pixel font changes the footer's height once it loads
+
+// Queue up to three turns, one applied per move. Each is checked against the direction
+// it will follow, so fast presses can't reverse the snake into itself.
+const turn = (k) => {
+  const last = turns.at(-1) || dir;
+  if (turns.length < 3 && k[0] !== -last.x && k[1] !== -last.y && (k[0] !== last.x || k[1] !== last.y)) {
+    turns.push({ x: k[0], y: k[1] });
+  }
+};
+const keys = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+  w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+addEventListener('keydown', (e) => {
+  const k = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (!k) return;
+  if (e.key.startsWith('Arrow')) e.preventDefault(); // no page scroll
+  turn(k);
+});
+// On-screen d-pad.
+const pad = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+document.querySelectorAll('#dpad button').forEach((b) => {
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); turn(pad[b.dataset.d]); });
+});
+
+// Smooth movement: the game still moves one block per step, but between steps the head slides
+// into its new block and the tail slides out of its old one. t (0..1) is how far along that slide is.
+// A step happens when the head reaches the center of the block its leading edge is in, so a
+// queued turn applies at that block; further queued turns apply one per block after it.
+function step() {
+  prev = snake.map((s) => ({ ...s }));
+  if (turns.length) dir = turns.shift();
+  if (dir.x) lastH = dir.x;
+  const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+  if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS || snake.some((s) => s.x === head.x && s.y === head.y)) return die();
+  snake.unshift(head); steps++;
+  if (head.x === food.x && head.y === food.y) {
+    score++; eaten = food; food = place(); showQuote();
+    if (score % 10 === 0) { game.setLevel(game.level + 1); pulse($('level')); }
+    pulse($('score'));
+    if (score > bestScore) pulse($('bestScore'));
+  } else snake.pop();
+  bestScore = Math.max(bestScore, score);
+  $('score').textContent = money(score);
+  $('bestScore').textContent = money(bestScore);
+  $('level').textContent = game.level;
+}
+
+function draw() {
+  const head = snake[0], L = snake.length;
+  g.clearRect(0, 0, board.width, board.height); // the canvas's own card background shows through
+  // Faint grid lines.
+  g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 1; g.beginPath();
+  for (let x = 1; x < COLS; x++) { g.moveTo(x * CELL + 0.5, 0); g.lineTo(x * CELL + 0.5, board.height); }
+  for (let y = 1; y < ROWS; y++) { g.moveTo(0, y * CELL + 0.5); g.lineTo(board.width, y * CELL + 0.5); }
+  g.stroke();
+  const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+  // Draw a tile at position c (may be between cells), rotated so its top faces direction d
+  // (tiles are drawn facing up). clip [v, from, to]: only draw the part of the cell lying
+  // between fractions from..to along direction v.
+  const tile = (img, c, d = { x: 0, y: -1 }, mirror = false, clip) => {
+    g.save();
+    g.translate(c.x * CELL + CELL / 2, c.y * CELL + CELL / 2);
+    if (clip) {
+      const [v, from, to] = clip, a = (from - 0.5) * CELL, len = (to - from) * CELL;
+      if (v.x) g.rect(v.x > 0 ? a : -a - len, -CELL / 2, len, CELL);
+      else g.rect(-CELL / 2, v.y > 0 ? a : -a - len, CELL, len);
+      g.clip();
+    }
+    g.rotate(Math.atan2(d.x, -d.y));
+    if (mirror) g.scale(-1, 1);
+    g.drawImage(img, -CELL / 2, -CELL / 2, CELL, CELL);
+    g.restore();
+  };
+  const lerp = (a, b) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  // Food: a dollar tile.
+  tile(IMG.dollar[food.v], food);
+  const ang = (v) => Math.atan2(v.x, -v.y);
+  const unit = (a) => ({ x: Math.sin(a), y: -Math.cos(a) });
+  const turnTo = (a0, a1, f) => { let d = a1 - a0; d = Math.atan2(Math.sin(d), Math.cos(d)); return a0 + d * f; }; // shortest way round
+  // Head: Body-0 with the face overlaid, sliding from the neck block into its own block. At a
+  // corner it turns smoothly from the neck's direction to the new one over the slide.
+  // On a straight it slides; at a turn it swings a quarter circle around the corner of the neck
+  // block on the inside of the turn and the shoulder side, ending centered in its new block.
+  // Pose for a head moving from block n1 (entered from n2) into block a, f of the way.
+  const headPose = (a, n1, n2, f) => {
+    const hu = sub(n1, n2), hv = sub(a, n1);
+    if (hu.x === hv.x && hu.y === hv.y) return [{ x: n1.x + hv.x * f, y: n1.y + hv.y * f }, hv];
+    const pivot = { x: n1.x + (hv.x - hu.x) / 2, y: n1.y + (hv.y - hu.y) / 2 };
+    const ha = turnTo(ang(hu), ang(hv), f), th = ha - ang(hu);
+    const rx = n1.x - pivot.x, ry = n1.y - pivot.y, c = Math.cos(th), s = Math.sin(th);
+    return [{ x: pivot.x + rx * c - ry * s, y: pivot.y + rx * s + ry * c }, unit(ha)];
+  };
+  // On game over the head is shown 20% of the way into the block it crashed into.
+  const [hp, hd] = dead
+    ? headPose({ x: head.x + dir.x, y: head.y + dir.y }, head, snake[1], 0.2)
+    : headPose(head, snake[1], snake[2], t);
+  // Feet: slide from their old block into their new one.
+  const tailFrom = prev.length === L ? prev[L - 1] : snake[L - 1];
+  const tv = sub(snake[L - 1], tailFrom);
+  const tp = lerp(tailFrom, snake[L - 1]);
+  // Midsection: the bottom edge of the shoulders paints thin slices of Body-1 as it moves, and
+  // they stay where they're painted. Each slice remembers how far the head had traveled (D) when
+  // it was painted; once the feet's leading edge reaches it, it's removed. The feet follow the
+  // head's path L - 1 blocks behind, so a slice painted at D is reached when the head has
+  // traveled D + L - 2.
+  const D = steps + t, edge = { x: hp.x - hd.x / 2, y: hp.y - hd.y / 2 }, ea = ang(hd);
+  if (!lastEdge) {
+    // New game: fill the straight body between the feet and the shoulders.
+    const back = { x: -dir.x, y: -dir.y };
+    for (let s = 0.5; s <= L - 1.5 + 1e-9; s += 1 / SEG) {
+      trail.unshift({ x: head.x + back.x * s, y: head.y + back.y * s, a: ang(dir), D: D + 0.5 - s });
+    }
+  } else {
+    // Paint from the last edge position to this one, one slice every 1/SEG of a block.
+    // Until the edge has gone 1/SEG, nothing is painted and lastEdge stays put.
+    const steps_ = Math.hypot(edge.x - lastEdge.x, edge.y - lastEdge.y) * SEG;
+    for (let k = 1; k <= Math.floor(steps_); k++) {
+      const f = k / steps_;
+      trail.push({ x: lastEdge.x + (edge.x - lastEdge.x) * f, y: lastEdge.y + (edge.y - lastEdge.y) * f,
+        a: turnTo(lastEdge.a, ea, f), D: lastEdge.D + (D - lastEdge.D) * f });
+    }
+  }
+  if (!lastEdge) lastEdge = { ...edge, a: ea, D };
+  else if (trail.length && trail.at(-1) !== lastEdge.p) { const p = trail.at(-1); lastEdge = { x: p.x, y: p.y, a: p.a, D: p.D, p }; }
+  while (trail.length && trail[0].D <= D - L + 2) trail.shift();
+  const src = IMG.body[1], sh = 4;
+  for (const p of trail) {
+    g.save();
+    g.translate(p.x * CELL + CELL / 2, p.y * CELL + CELL / 2);
+    g.rotate(p.a);
+    g.drawImage(src, 0, src.height / 2 - sh / 2, src.width, sh, -CELL / 2, -CELL / SEG, CELL, CELL / SEG * 2 + 1);
+    g.restore();
+  }
+  // The feet turn smoothly from the way they were moving to the way the body ahead now goes.
+  // On a straight they slide; at a turn they swing a quarter circle around the corner of the block
+  // they're leaving that's on the leading side and the inside of the turn.
+  const fw = sub(snake[L - 2], snake[L - 1]);
+  if (!(tv.x || tv.y) || (tv.x === fw.x && tv.y === fw.y)) tile(IMG.body[2], tp, fw);
+  else {
+    const pivot = { x: tailFrom.x + (tv.x + fw.x) / 2, y: tailFrom.y + (tv.y + fw.y) / 2 };
+    const fa = turnTo(ang(tv), ang(fw), t), th = fa - ang(tv);
+    const rx = tailFrom.x - pivot.x, ry = tailFrom.y - pivot.y, c = Math.cos(th), s = Math.sin(th);
+    tile(IMG.body[2], { x: pivot.x + rx * c - ry * s, y: pivot.y + rx * s + ry * c }, unit(fa));
+  }
+  // Biting when the head is within 1.5 blocks of a dollar straight ahead, and while the head is less than halfway into
+  // the square of a dollar it just ate (that dollar stays drawn behind the face until then).
+  if (eaten && t >= 0.5) eaten = null;
+  if (eaten) tile(IMG.dollar[eaten.v], eaten);
+  // The drawn head is (1 - t) blocks behind its block, so a dollar 1 block past that block is
+  // within 1.5 blocks once t reaches 0.5.
+  const biting = !!eaten || (t >= 0.5 && head.x + dir.x === food.x && head.y + dir.y === food.y);
+  tile(IMG.body[0], hp, hd);
+  // The bite is mirrored when facing left, and when facing up or down if the last horizontal
+  // direction was left.
+  // Keep the quote centered just above the head, inside the board.
+  {
+    const q = $('quote'), w = q.offsetWidth, h = q.offsetHeight;
+    const x = Math.min(Math.max((hp.x + 0.5) * CELL - w / 2, 4), board.width - w - 4);
+    const y = Math.max(hp.y * CELL - h - 4, 4);
+    q.style.left = x + 'px'; q.style.top = y + 'px';
+  }
+  // On game over the dead face shows instead.
+  if (dead) tile(IMG.headDead, hp, hd);
+  else tile(biting ? IMG.headBite : IMG.head, hp, hd, biting && lastH === -1);
+}
+
+// Tap the board to pause/resume (only during play, not under the start card or game over).
+let running = false;
+const playing = () => $('start').hidden && gameOver.hidden;
+function pause() {
+  if (!running) return;
+  running = false;
+  pauseMenu.hidden = false;
+}
+function resume() { pauseMenu.hidden = true; running = true; }
+// On a crash, one lose message and one retry button text are picked at random.
+const LOSE = ['Rocket Crashed!', 'Cybertruck Window Broke!', 'DOGE Canceled!', 'Embarrassed on Stage!',
+  'Twitter Devs Revolted!', 'Tunnel Collapsed!', 'Mars Visa Revoked!'];
+const RETRY = ['Free Bailout', 'Presidential Favor', 'Sell Off Some Stock', 'Rich People Get Redos',
+  'Joe Rogan Said I Could Try Again'];
+// Shuffled pool: every item is used once before the pool is reshuffled, and a new round
+// never starts with the item that ended the last one.
+const bag = (items) => {
+  let pool = [], last;
+  return () => {
+    if (!pool.length) {
+      pool = [...items];
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      if (pool.length > 1 && pool.at(-1) === last) [pool[0], pool[pool.length - 1]] = [pool.at(-1), pool[0]];
+    }
+    return (last = pool.pop());
+  };
+};
+const nextLose = bag(LOSE), nextRetry = bag(RETRY);
+// Real quotes and tweets (sources in quotes-candidates.md), one popping up briefly per dollar eaten.
+const QUOTES = ['I want to die on Mars. Just not on impact.', "I'm an alien… I'm from the planet of Mars.",
+  "I'm pretty sure I'm a cyborg.", "I'm not trying to be anyone's savior.",
+  "You can tell it's real because it looks so fake, honestly.", "I'm starting a candy company & it's going to be amazing",
+  'I am super, super serious.', 'Funding secured.', 'The bird is freed', 'Comedy is now legal on Twitter',
+  'Living the dream', 'Who controls the memes, controls the Universe', 'Tesla stock price is too high imo',
+  "Dogecoin is the people's crypto", 'How much for some anime Bitcoin?', "There's no need to work more than 80 hours a week"];
+const nextQuote = bag(QUOTES);
+// Quotes queue: if one is showing when another comes in, the showing one fades out over 1 second,
+// then the next plays. A quote that starts with more still waiting gets a short hold, then the same
+// quick fade.
+let qAnim = null, qFading = false;
+const qQueue = [];
+const quoteFadeQuick = () => {
+  const q = $('quote'), o = getComputedStyle(q).opacity;
+  qFading = true; qAnim.cancel();
+  qAnim = q.animate([{ opacity: o }, { opacity: 0 }], { duration: 1000, easing: 'linear' });
+  qAnim.onfinish = quotePlayNext;
+};
+function quotePlayNext() {
+  if (!qQueue.length) { qAnim = null; return; }
+  const q = $('quote');
+  q.textContent = `“${qQueue.shift()}”`;
+  qFading = false;
+  // Quick fade in, hold, then a slow fade out.
+  const a = qAnim = q.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }],
+    { duration: 4000, easing: 'linear' });
+  a.onfinish = quotePlayNext;
+  if (qQueue.length) setTimeout(() => { if (qAnim === a && !qFading) quoteFadeQuick(); }, 1200);
+}
+const showQuote = () => {
+  qQueue.push(nextQuote());
+  if (!qAnim) quotePlayNext();
+  else if (!qFading) quoteFadeQuick();
+};
+function die() {
+  $('loseMsg').textContent = nextLose(); $('retry').textContent = nextRetry();
+  running = false; dead = true; gameOver.hidden = false; }
+function newGame() { pauseMenu.hidden = true; gameOver.hidden = true; reset(); draw(); running = true; }
+
+board.onclick = () => { if (playing()) running ? pause() : resume(); };
+// Losing focus (another window or tab) pauses the game.
+addEventListener('blur', pause);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+$('resume').onclick = (e) => { e.target.blur(); resume(); };
+$('restart').onclick = (e) => { e.target.blur(); newGame(); };
+$('retry').onclick = (e) => { e.target.blur(); newGame(); };
+$('startGame').onclick = (e) => {
+  e.target.blur();
+  $('start').hidden = true;
+  newGame();
+};
+// Every frame: advance the slide while running, taking a step each time it completes, then draw.
+let last = performance.now();
+(function frame(now) {
+  const dt = Math.min(now - last, 100) / 1000; last = now; // clamp so a stall doesn't skip blocks
+  if (running) {
+    t += dt * game.speed;
+    while (t >= 1 && running) { t -= 1; step(); }
+    if (!running) t = 1; // died: hold the snake where it stopped
+  }
+  draw();
+  requestAnimationFrame(frame);
+})(last);
+</script>
+</body>
+</html>
