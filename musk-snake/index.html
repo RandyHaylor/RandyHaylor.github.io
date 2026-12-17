@@ -308,21 +308,42 @@ document.querySelectorAll('#dpad button').forEach((b) => {
 // On-screen joystick: past a small dead zone, the strongest axis of the drag is the direction;
 // a turn is queued only when that direction changes. The knob springs back on release.
 {
+  // A direction doesn't register while the finger is moving against it (e.g. landing high while
+  // already dragging down): only once the finger moves with it, or stops (holds still for STOP_MS).
   const js = $('joystick'), knob = $('knob');
-  let joyDir = null;
-  const move = (e) => {
+  const STOP_MS = 100, MOVING = 0.08; // px per ms below which the finger counts as stopped
+  let joyDir = null, last = null, vx = 0, vy = 0, stopTimer = 0;
+  const evaluate = (x, y, stopped, placeOnly) => {
     const r = js.getBoundingClientRect(), R = r.width / 2;
-    let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+    let dx = x - (r.left + R), dy = y - (r.top + R);
     const dist = Math.hypot(dx, dy), max = R * 0.6;
     if (dist > max) { dx *= max / dist; dy *= max / dist; }
     knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-    if (dist < R * 0.5) return; // dead zone: half the ring's radius (finger distance, not knob)
+    if (placeOnly || dist < R * 0.5) return; // dead zone: half the ring's radius
     const d = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
+    const moving = !stopped && Math.hypot(vx, vy) > MOVING;
+    if (moving && vx * d[0] + vy * d[1] < 0) return; // moving against it: wait
     if (!joyDir || d[0] !== joyDir[0] || d[1] !== joyDir[1]) { joyDir = d; turn(d); }
   };
-  const end = () => { joyDir = null; knob.style.transform = 'translate(-50%,-50%)'; };
-  js.addEventListener('pointerdown', (e) => { e.preventDefault(); js.setPointerCapture(e.pointerId); move(e); });
-  js.addEventListener('pointermove', (e) => { if (js.hasPointerCapture(e.pointerId)) move(e); });
+  const track = (e, first) => {
+    const now = performance.now();
+    if (first) { vx = vy = 0; }
+    else if (last) {
+      const dt = Math.max(1, now - last.t);
+      // Smoothed finger velocity.
+      vx = vx * 0.5 + (e.clientX - last.x) / dt * 0.5; vy = vy * 0.5 + (e.clientY - last.y) / dt * 0.5;
+    }
+    last = { x: e.clientX, y: e.clientY, t: now };
+    // The first touch never registers by itself: it waits to see the movement (or a stop).
+    evaluate(e.clientX, e.clientY, false, first);
+    clearTimeout(stopTimer);
+    stopTimer = setTimeout(() => { if (last) { vx = vy = 0; evaluate(last.x, last.y, true); } }, STOP_MS);
+  };
+  const end = () => {
+    clearTimeout(stopTimer); joyDir = null; last = null; knob.style.transform = 'translate(-50%,-50%)';
+  };
+  js.addEventListener('pointerdown', (e) => { e.preventDefault(); js.setPointerCapture(e.pointerId); track(e, true); });
+  js.addEventListener('pointermove', (e) => { if (js.hasPointerCapture(e.pointerId)) track(e, false); });
   js.addEventListener('pointerup', end);
   js.addEventListener('pointercancel', end);
 }
