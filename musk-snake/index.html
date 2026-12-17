@@ -316,7 +316,7 @@ document.querySelectorAll('#dpad button').forEach((b) => {
     const dist = Math.hypot(dx, dy), max = R * 0.6;
     if (dist > max) { dx *= max / dist; dy *= max / dist; }
     knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-    if (dist < R * 0.25) return; // dead zone
+    if (dist < R * 0.5) return; // dead zone: half the ring's radius (finger distance, not knob)
     const d = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
     if (!joyDir || d[0] !== joyDir[0] || d[1] !== joyDir[1]) { joyDir = d; turn(d); }
   };
