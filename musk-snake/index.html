@@ -121,8 +121,7 @@
 <script>
 // Portrait grid; CELL is sized to fit the screen.
 const COLS = 10, ROWS = 15;
-let CELL = 40;
-const board = document.getElementById('board');
+let CELL = 40;const board = document.getElementById('board');
 const g = board.getContext('2d');
 const $ = (id) => document.getElementById(id);
 const pauseMenu = $('pauseMenu'), gameOver = $('gameOver');
@@ -193,6 +192,18 @@ const turn = (k) => {
 const keys = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
   w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
 addEventListener('keydown', (e) => {
+  // Escape: pause/resume. Enter/Space: start game on the start card, retry on the end pop-up,
+  // otherwise pause/resume.
+  if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault(); // no page scroll or button press
+    if (e.repeat) return;
+    const action = e.key !== 'Escape' && !$('start').hidden ? 'startGame'
+      : e.key !== 'Escape' && !gameOver.hidden ? 'retry'
+      : playing() ? (running ? 'pause' : 'resume') : null;
+    if (action === 'pause') pause();
+    else if (action) $(action).click();
+    return;
+  }
   const k = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!k) return;
   if (e.key.startsWith('Arrow')) e.preventDefault(); // no page scroll
@@ -216,7 +227,10 @@ function step() {
   if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS || snake.some((s) => s.x === head.x && s.y === head.y)) return die();
   snake.unshift(head); steps++;
   if (head.x === food.x && head.y === food.y) {
-    score++; eaten = food; food = place(); showQuote();
+    score++; eaten = food;
+    // Every square filled: the game is won (and there's nowhere left to place a dollar).
+    if (snake.length === COLS * ROWS) { food = null; return win(); }
+    food = place(); showQuote();
     if (score % 10 === 0) { game.setLevel(game.level + 1); pulse($('level')); }
     pulse($('score'));
     if (score > bestScore) pulse($('bestScore'));
@@ -255,7 +269,7 @@ function draw() {
   };
   const lerp = (a, b) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
   // Food: a dollar tile.
-  tile(IMG.dollar[food.v], food);
+  if (food) tile(IMG.dollar[food.v], food);
   const ang = (v) => Math.atan2(v.x, -v.y);
   const unit = (a) => ({ x: Math.sin(a), y: -Math.cos(a) });
   const turnTo = (a0, a1, f) => { let d = a1 - a0; d = Math.atan2(Math.sin(d), Math.cos(d)); return a0 + d * f; }; // shortest way round
@@ -330,7 +344,7 @@ function draw() {
   if (eaten) tile(IMG.dollar[eaten.v], eaten);
   // The drawn head is (1 - t) blocks behind its block, so a dollar 1 block past that block is
   // within 1.5 blocks once t reaches 0.5.
-  const biting = !!eaten || (t >= 0.5 && head.x + dir.x === food.x && head.y + dir.y === food.y);
+  const biting = !!eaten || (t >= 0.5 && food && head.x + dir.x === food.x && head.y + dir.y === food.y);
   tile(IMG.body[0], hp, hd);
   // The bite is mirrored when facing left, and when facing up or down if the last horizontal
   // direction was left.
@@ -348,7 +362,7 @@ function draw() {
 
 // Tap the board to pause/resume (only during play, not under the start card or game over).
 let running = false;
-const playing = () => $('start').hidden && gameOver.hidden;
+const playing = () => $('start').hidden && gameOver.hidden && !winning;
 function pause() {
   if (!running) return;
   running = false;
@@ -382,7 +396,7 @@ const QUOTES = ['I want to die on Mars. Just not on impact.', "I'm an alien… I
   'Living the dream', 'Who controls the memes, controls the Universe', 'Tesla stock price is too high imo',
   "Dogecoin is the people's crypto", 'How much for some anime Bitcoin?', "There's no need to work more than 80 hours a week"];
 const nextQuote = bag(QUOTES);
-// Quotes queue: if one is showing when another comes in, the showing one fades out over 1 second,
+// Quotes queue: if one is showing when another comes in, the showing one fades out quickly,
 // then the next plays. A quote that starts with more still waiting gets a short hold, then the same
 // quick fade.
 let qAnim = null, qFading = false;
@@ -390,7 +404,8 @@ const qQueue = [];
 const quoteFadeQuick = () => {
   const q = $('quote'), o = getComputedStyle(q).opacity;
   qFading = true; qAnim.cancel();
-  qAnim = q.animate([{ opacity: o }, { opacity: 0 }], { duration: 1000, easing: 'linear' });
+  // 0.7 seconds from full opacity; proportionally less if it's already partly faded.
+  qAnim = q.animate([{ opacity: o }, { opacity: 0 }], { duration: 700 * o, easing: 'linear' });
   qAnim.onfinish = quotePlayNext;
 };
 function quotePlayNext() {
@@ -400,7 +415,7 @@ function quotePlayNext() {
   qFading = false;
   // Quick fade in, hold, then a slow fade out.
   const a = qAnim = q.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }],
-    { duration: 4000, easing: 'linear' });
+    { duration: 3000, easing: 'linear' });
   a.onfinish = quotePlayNext;
   if (qQueue.length) setTimeout(() => { if (qAnim === a && !qFading) quoteFadeQuick(); }, 1200);
 }
@@ -409,10 +424,21 @@ const showQuote = () => {
   if (!qAnim) quotePlayNext();
   else if (!qFading) quoteFadeQuick();
 };
+// Win: same pop-up and retry texts as a crash, but a win message and the normal face.
+// The head first finishes sliding into the last square (see frame), then the pop-up shows.
+let winning = false;
+function win() { running = false; winning = true; }
+function showWin() {
+  winning = false;
+  $('loseMsg').textContent = 'Self made man!'; $('retry').textContent = nextRetry();
+  bestScore = Math.max(bestScore, score);
+  $('score').textContent = money(score); $('bestScore').textContent = money(bestScore);
+  gameOver.hidden = false;
+}
 function die() {
   $('loseMsg').textContent = nextLose(); $('retry').textContent = nextRetry();
   running = false; dead = true; gameOver.hidden = false; }
-function newGame() { pauseMenu.hidden = true; gameOver.hidden = true; reset(); draw(); running = true; }
+function newGame() { winning = false; pauseMenu.hidden = true; gameOver.hidden = true; reset(); draw(); running = true; }
 
 board.onclick = () => { if (playing()) running ? pause() : resume(); };
 // Losing focus (another window or tab) pauses the game.
@@ -433,7 +459,10 @@ let last = performance.now();
   if (running) {
     t += dt * game.speed;
     while (t >= 1 && running) { t -= 1; step(); }
-    if (!running) t = 1; // died: hold the snake where it stopped
+    if (!running && !winning) t = 1; // died: hold the snake where it stopped
+  } else if (winning) {
+    t = Math.min(1, t + dt * game.speed);
+    if (t >= 1) showWin();
   }
   draw();
   requestAnimationFrame(frame);
