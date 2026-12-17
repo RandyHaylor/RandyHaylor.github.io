@@ -88,6 +88,10 @@
               text-shadow:0 2px 0 var(--gold-lo); }
   #ready b { color:var(--gold-hi); }
   #startGame { font:700 22px Cinzel,Georgia,serif; padding:12px 32px; }
+  #hint { display:flex; align-items:center; gap:14px; margin:0 0 16px; padding:10px 12px; border-radius:8px;
+          background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.35); }
+  #hint svg { flex-shrink:0; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6)); }
+  #hint p { margin:0; font-style:italic; }
   /* Settings: button under the stats; panel styled like the start card. */
   /* Stacked: side by side they're wider than the stats and push the d-pad off screen. */
   #infoBtns { display:flex; flex-direction:column; align-items:flex-start; gap:calc(var(--u) * 1.6); }
@@ -182,6 +186,22 @@
       <li>Tap anywhere in the game screen to pause or resume.</li>
       <li>Tap Start game to begin.</li>
     </ul>
+    <div id="hint">
+      <!-- Joystick drawn in the game's style, knob pushed down along a steep diagonal arrow. -->
+      <svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true">
+        <defs>
+          <radialGradient id="hRing" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2a2217"/><stop offset="0.7" stop-color="#120e08"/></radialGradient>
+          <radialGradient id="hKnob" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#f8e7a1"/><stop offset="0.55" stop-color="#d4af37"/><stop offset="1" stop-color="#7a5c12"/></radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="46" fill="url(#hRing)" stroke="#d4af37" stroke-width="3"/>
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#7a5c12" stroke-width="1"/>
+        <circle cx="46" cy="60" r="14" fill="url(#hKnob)"/>
+        <g transform="rotate(20 50 50)" stroke="#000" stroke-width="1.5" stroke-linejoin="round">
+          <path d="M46.5 44 H53.5 V76 H62 L50 95 L38 76 H46.5 Z" fill="#fff7dc"/>
+        </g>
+      </svg>
+      <p><b>Hint:</b> you can do a U&#8209;turn with the joystick with an opposing steep diagonal.</p>
+    </div>
     <div style="text-align:center">
       <button id="startGame">Start game</button>
     </div>
