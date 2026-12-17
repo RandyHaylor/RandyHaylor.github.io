@@ -595,6 +595,7 @@ const nextQuote = bag(QUOTES);
 let qAnim = null, qFading = false;
 const qQueue = [];
 const quoteFadeQuick = () => {
+  if (qAnim.playState === 'paused') return; // frozen at game end
   const q = $('quote'), o = getComputedStyle(q).opacity;
   qFading = true; qAnim.cancel();
   // 0.7 seconds from full opacity; proportionally less if it's already partly faded.
@@ -612,6 +613,9 @@ function quotePlayNext() {
   a.onfinish = quotePlayNext;
   if (qQueue.length) setTimeout(() => { if (qAnim === a && !qFading) quoteFadeQuick(); }, 1200);
 }
+// Game end freezes the quote on screen; a new game clears it.
+const freezeQuote = () => { if (qAnim) qAnim.pause(); };
+const clearQuote = () => { if (qAnim) qAnim.cancel(); qAnim = null; qQueue.length = 0; qFading = false; };
 const showQuote = () => {
   if (!$('showQuotes').checked) return; // "Show quotes" setting off
   qQueue.push(nextQuote());
@@ -623,16 +627,17 @@ const showQuote = () => {
 let winning = false;
 function win() { running = false; winning = true; }
 function showWin() {
-  winning = false;
+  winning = false; freezeQuote();
   $('loseMsg').textContent = 'Self made man!'; $('retry').textContent = nextRetry();
   bestScore = Math.max(bestScore, score);
   $('score').textContent = money(score); $('bestScore').textContent = money(bestScore);
   gameOver.hidden = false;
 }
 function die() {
+  freezeQuote();
   $('loseMsg').textContent = nextLose(); $('retry').textContent = nextRetry();
   running = false; dead = true; gameOver.hidden = false; }
-function newGame() { winning = false; pauseMenu.hidden = true; gameOver.hidden = true; reset(); draw(); running = true; }
+function newGame() { clearQuote(); winning = false; pauseMenu.hidden = true; gameOver.hidden = true; reset(); draw(); running = true; }
 
 board.onclick = () => { if (playing()) running ? pause() : resume(); };
 // Losing focus (another window or tab) pauses the game.
