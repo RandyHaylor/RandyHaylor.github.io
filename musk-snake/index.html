@@ -64,6 +64,15 @@
   /* D-pad: four buttons in a 3x3 grid. */
   #dpad { --b:calc(var(--u) * 15.5); display:grid; grid-template-columns:repeat(3,var(--b)); grid-template-rows:repeat(3,var(--b));
           gap:calc(var(--u) * 1.5); flex-shrink:0; }
+  #dpad[hidden], #joystick[hidden] { display:none; }
+  /* Joystick: same footprint as the d-pad; a gold knob dragged inside a beveled ring. */
+  #joystick { --s:calc(var(--b, calc(var(--u) * 15.5)) * 3 + var(--u) * 3); width:var(--s); height:var(--s); flex-shrink:0;
+              position:relative; border-radius:50%; touch-action:none; cursor:grab;
+              background:radial-gradient(circle,#2a2217 0%,#120e08 70%); border:2px solid var(--gold);
+              border-color:var(--gold-hi) var(--gold-lo) var(--gold-lo) var(--gold-hi); box-shadow:var(--bevel); }
+  #knob { position:absolute; left:50%; top:50%; width:40%; height:40%; border-radius:50%; pointer-events:none;
+          transform:translate(-50%,-50%); background:radial-gradient(circle at 35% 30%,var(--gold-hi),var(--gold) 55%,var(--gold-lo));
+          box-shadow:0 3px 8px rgba(0,0,0,0.7), inset 0 -2px 3px rgba(0,0,0,0.4); }
   #dpad button { padding:0; border-radius:10px; display:flex; align-items:center; justify-content:center; }
   /* Arrows are drawn as CSS triangles (text arrows turn into emoji on iOS). */
   #dpad i { display:block; width:40%; height:40%; background:currentColor; clip-path:polygon(50% 8%,95% 88%,5% 88%); }
@@ -131,11 +140,15 @@
     <button data-d="up"><i></i></button><button data-d="left"><i></i></button>
     <button data-d="right"><i></i></button><button data-d="down"><i></i></button>
   </div>
+  <div id="joystick" hidden><div id="knob"></div></div>
 </div>
 <div id="pauseHint">tap game screen to pause</div>
 <div id="settings" hidden>
   <div class="card">
     <h2>Settings</h2>
+    <label class="row">Controls
+      <select id="controlStyle"><option value="dpad">D-pad</option><option value="joystick">Joystick</option></select>
+    </label>
     <label class="row">Starting level
       <select id="startLevel"></select>
     </label>
@@ -282,6 +295,27 @@ const pad = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 document.querySelectorAll('#dpad button').forEach((b) => {
   b.addEventListener('pointerdown', (e) => { e.preventDefault(); turn(pad[b.dataset.d]); });
 });
+// On-screen joystick: past a small dead zone, the strongest axis of the drag is the direction;
+// a turn is queued only when that direction changes. The knob springs back on release.
+{
+  const js = $('joystick'), knob = $('knob');
+  let joyDir = null;
+  const move = (e) => {
+    const r = js.getBoundingClientRect(), R = r.width / 2;
+    let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+    const dist = Math.hypot(dx, dy), max = R * 0.6;
+    if (dist > max) { dx *= max / dist; dy *= max / dist; }
+    knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    if (dist < R * 0.25) return; // dead zone
+    const d = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
+    if (!joyDir || d[0] !== joyDir[0] || d[1] !== joyDir[1]) { joyDir = d; turn(d); }
+  };
+  const end = () => { joyDir = null; knob.style.transform = 'translate(-50%,-50%)'; };
+  js.addEventListener('pointerdown', (e) => { e.preventDefault(); js.setPointerCapture(e.pointerId); move(e); });
+  js.addEventListener('pointermove', (e) => { if (js.hasPointerCapture(e.pointerId)) move(e); });
+  js.addEventListener('pointerup', end);
+  js.addEventListener('pointercancel', end);
+}
 
 // Smooth movement: the game still moves one block per step, but between steps the head slides
 // into its new block and the tail slides out of its old one. t (0..1) is how far along that slide is.
@@ -440,6 +474,9 @@ const playing = () => $('start').hidden && gameOver.hidden && !winning && $('set
     settings.beyondMax = sw.checked;
   };
   sel.onchange = sync; sw.onchange = sync; sync();
+  // Controls switch right away.
+  const cs = $('controlStyle');
+  cs.onchange = () => { $('dpad').hidden = cs.value !== 'dpad'; $('joystick').hidden = cs.value !== 'joystick'; };
 }
 $('settingsBtn').onclick = (e) => { e.target.blur(); pause(); $('settings').hidden = false; };
 const closeSettings = () => { $('settings').hidden = true; };
