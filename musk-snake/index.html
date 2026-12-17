@@ -490,6 +490,7 @@ const playing = () => $('start').hidden && gameOver.hidden && !winning && $('set
     $('dpad').hidden = cs.value !== 'dpad'; $('joystick').hidden = cs.value !== 'joystick';
     $('controlToggle').textContent = cs.value === 'dpad' ? 'Switch to Joystick' : 'Switch to D-pad';
   };
+  cs.value = 'joystick'; cs.onchange(); // joystick by default
   // The on-screen toggle flips the same setting.
   $('controlToggle').onclick = (e) => {
     e.target.blur(); cs.value = cs.value === 'dpad' ? 'joystick' : 'dpad'; cs.onchange();
