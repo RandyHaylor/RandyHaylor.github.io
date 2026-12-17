@@ -89,7 +89,10 @@
   #ready b { color:var(--gold-hi); }
   #startGame { font:700 22px Cinzel,Georgia,serif; padding:12px 32px; }
   /* Settings: button under the stats; panel styled like the start card. */
-  #settingsBtn { position:relative; z-index:3; /* above the start card too */ font-size:calc(var(--u) * 3.2); padding:calc(var(--u) * 1.2) calc(var(--u) * 2.5); }
+  /* Stacked: side by side they're wider than the stats and push the d-pad off screen. */
+  #infoBtns { display:flex; flex-direction:column; align-items:flex-start; gap:calc(var(--u) * 1.6); }
+  #settingsBtn, #controlToggle { font-size:calc(var(--u) * 3.2); padding:calc(var(--u) * 1.2) calc(var(--u) * 2.5); white-space:nowrap; }
+  #settingsBtn { position:relative; z-index:3; /* above the start card too */ }
   #settings { position:fixed; inset:0; z-index:3; background:rgba(8,6,3,0.85); }
   #settings[hidden] { display:none; }
   #settings .card { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(420px,86vw);
@@ -140,7 +143,7 @@
     <div class="stat"><span class="label">level</span><span id="level" class="num">1</span></div>
     <div class="stat best"><span class="label">top</span><span id="bestScore" class="num">$0m</span></div>
   </div>
-  <button id="settingsBtn">⚙ Settings</button>
+  <div id="infoBtns"><button id="settingsBtn">⚙ Settings</button><button id="controlToggle">Switch to Joystick</button></div>
   </div>
   <div id="dpad">
     <button data-d="up"><i></i></button><button data-d="left"><i></i></button>
@@ -483,7 +486,14 @@ const playing = () => $('start').hidden && gameOver.hidden && !winning && $('set
   sel.onchange = sync; sw.onchange = sync; sync();
   // Controls switch right away.
   const cs = $('controlStyle');
-  cs.onchange = () => { $('dpad').hidden = cs.value !== 'dpad'; $('joystick').hidden = cs.value !== 'joystick'; };
+  cs.onchange = () => {
+    $('dpad').hidden = cs.value !== 'dpad'; $('joystick').hidden = cs.value !== 'joystick';
+    $('controlToggle').textContent = cs.value === 'dpad' ? 'Switch to Joystick' : 'Switch to D-pad';
+  };
+  // The on-screen toggle flips the same setting.
+  $('controlToggle').onclick = (e) => {
+    e.target.blur(); cs.value = cs.value === 'dpad' ? 'joystick' : 'dpad'; cs.onchange();
+  };
 }
 $('settingsBtn').onclick = (e) => { e.target.blur(); pause(); $('settings').hidden = false; };
 const closeSettings = () => { $('settings').hidden = true; };
