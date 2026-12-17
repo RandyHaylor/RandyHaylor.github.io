@@ -316,6 +316,7 @@ document.querySelectorAll('#dpad button').forEach((b) => {
   const evaluate = (x, y, stopped, placeOnly) => {
     const r = js.getBoundingClientRect(), R = r.width / 2;
     let dx = x - (r.left + R), dy = y - (r.top + R);
+    const rawX = dx, rawY = dy;
     const dist = Math.hypot(dx, dy), max = R * 0.6;
     if (dist > max) { dx *= max / dist; dy *= max / dist; }
     knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
@@ -323,7 +324,17 @@ document.querySelectorAll('#dpad button').forEach((b) => {
     const d = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
     const moving = !stopped && Math.hypot(vx, vy) > MOVING;
     if (moving && vx * d[0] + vy * d[1] < 0) return; // moving against it: wait
-    if (!joyDir || d[0] !== joyDir[0] || d[1] !== joyDir[1]) { joyDir = d; turn(d); }
+    if (!joyDir || d[0] !== joyDir[0] || d[1] !== joyDir[1]) {
+      joyDir = d;
+      // Pushing straight back against travel can't turn, but leaning more than 10% of the radius
+      // to one side makes a U-turn that way: a turn to that side, then the reverse on the next block.
+      const ahead = turns.at(-1) || dir;
+      if (d[0] === -ahead.x && d[1] === -ahead.y) {
+        const side = d[0] ? rawY : rawX; // offset across the pushed direction
+        if (Math.abs(side) > R * 0.1) turn(d[0] ? [0, Math.sign(side)] : [Math.sign(side), 0]);
+      }
+      turn(d);
+    }
   };
   const track = (e, first) => {
     const now = performance.now();
