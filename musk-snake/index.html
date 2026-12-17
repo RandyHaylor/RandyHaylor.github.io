@@ -180,7 +180,7 @@
 </div>
 <script>
 // Portrait grid; CELL is sized to fit the screen.
-const COLS = 10, ROWS = 15;
+const COLS = 12, ROWS = 15;
 let CELL = 40;const board = document.getElementById('board');
 const g = board.getContext('2d');
 const $ = (id) => document.getElementById(id);
@@ -206,8 +206,9 @@ const pulse = (el) => el.animate(
   { duration: 600, easing: 'ease-in-out' });
 // Level starts at 1 and goes up one every $10m; each level adds 0.5 blocks per second
 // to the starting speed of 2.5.
-// End game (140 of 150 squares filled = 137 eaten = level 14) runs at 5.625 blocks per second.
-const BASE_SPEED = 2.5, END_SPEED = 5.625, END_LEVEL = 14;
+// End game (all but 10 squares filled; the snake starts at 3, and the level goes up every 10
+// eaten) runs at 5.625 blocks per second. On the 12x15 board that's 167 eaten = level 17.
+const BASE_SPEED = 2.5, END_SPEED = 5.625, END_LEVEL = 1 + Math.floor((COLS * ROWS - 10 - 3) / 10);
 const SPEED_PER_LEVEL = (END_SPEED - BASE_SPEED) / (END_LEVEL - 1); // ≈ 0.24
 const game = {
   speed: BASE_SPEED, // moves per second
