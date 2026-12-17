@@ -100,8 +100,14 @@
   #settings .row { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 14px; }
   #settings .row.disabled { opacity:0.4; }
   #settings .note { margin:0 0 14px; font-style:italic; font-size:15px; color:#b39a5c; }
-  #startLevel { font:700 16px Cinzel,Georgia,serif; color:var(--gold-hi); background:#14100a; padding:4px 8px;
-                border:1px solid var(--gold); border-radius:6px; }
+  /* Dropdowns: native look turned off (iOS draws them white), dark lacquer with gold bevel and a gold arrow. */
+  #settings select { -webkit-appearance:none; appearance:none; font:700 16px Cinzel,Georgia,serif; color:var(--gold-hi);
+                     padding:6px 30px 6px 12px; border:1px solid var(--gold); border-radius:6px; cursor:pointer;
+                     border-color:var(--gold-hi) var(--gold-lo) var(--gold-lo) var(--gold-hi);
+                     box-shadow:inset 0 1px 0 rgba(248,231,161,0.35), 0 0 0 1px var(--gold-lo), 0 2px 6px rgba(0,0,0,0.6);
+                     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0h12L6 8z' fill='%23d4af37'/%3E%3C/svg%3E") no-repeat right 10px center,
+                                linear-gradient(180deg,#2a2217,#14100a); }
+  #settings select option { background:#14100a; color:var(--gold-hi); }
   /* Toggle switch. */
   .switch { appearance:none; -webkit-appearance:none; flex-shrink:0; width:48px; height:26px; margin:0; border-radius:13px;
             background:#3a3226; border:1px solid var(--gold-lo); position:relative; cursor:pointer; transition:background .2s; }
