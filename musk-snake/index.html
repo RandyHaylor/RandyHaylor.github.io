@@ -10,7 +10,7 @@
   :root { --gold:#d4af37; --gold-hi:#f8e7a1; --gold-lo:#7a5c12;
           --bevel: 0 0 0 1px var(--gold-lo), 0 0 0 3px var(--gold), 0 0 0 4px var(--gold-lo),
                    inset 1px 1px 0 var(--gold-hi), inset -1px -1px 0 var(--gold-lo), 0 4px 14px rgba(0,0,0,0.6); }
-  html, body { height:100%; }
+  html, body { height:100%; height:100dvh; } /* dvh: the visible height on mobile browsers */
   body { margin:0; background:radial-gradient(ellipse at center,#1c1710 0%,#0b0906 75%); color:#e8dcc0;
          font:600 16px 'Cormorant Garamond',Georgia,serif; overflow:hidden;
          display:flex; flex-direction:column; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
@@ -20,7 +20,8 @@
            box-shadow:inset 0 1px 0 rgba(248,231,161,0.35), inset 0 -2px 0 rgba(0,0,0,0.5), 0 0 0 1px var(--gold-lo), 0 2px 6px rgba(0,0,0,0.6);
            padding:6px 14px; font:700 14px Cinzel,Georgia,serif; letter-spacing:0.06em; cursor:pointer;
            text-shadow:0 1px 0 #000; }
-  button:hover { background:linear-gradient(180deg,#e9cf73,#b08a26); color:#1a1408; text-shadow:0 1px 0 rgba(255,255,255,0.4); }
+  /* Hover only on devices that really hover (touch screens leave it stuck on the last tap). */
+  @media (hover:hover) { button:hover { background:linear-gradient(180deg,#e9cf73,#b08a26); color:#1a1408; text-shadow:0 1px 0 rgba(255,255,255,0.4); } }
   button:active { border-color:var(--gold-lo) var(--gold-hi) var(--gold-hi) var(--gold-lo); box-shadow:inset 0 2px 4px rgba(0,0,0,0.6), 0 0 0 1px var(--gold-lo); }
   /* Play area: fills the space above the footer; the board is centered in it. */
   #play { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
@@ -42,24 +43,33 @@
            text-shadow:0 0 4px #000, 0 0 8px #000, 1px 1px 0 #000; }
   #gameOver { background:rgba(10,8,4,0.65); border-radius:10px; }
   /* Footer: stats, title, d-pad. */
-  #bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px 14px;
-         width:100%; max-width:560px; box-sizing:border-box; margin:0 auto; }
+  /* The footer is exactly as wide as the board (--fw, set by fit) and everything in it is sized
+     in --u = 1% of that width, so it scales with the board and lines up with its edges. */
+  #bar { --u:calc(var(--fw, 360px) / 100); display:flex; align-items:center; justify-content:space-between;
+         gap:calc(var(--u) * 2.5); padding:calc(var(--u) * 2.5) 0 calc(var(--u) * 1.5);
+         width:var(--fw, 360px); box-sizing:border-box; margin:0 auto; }
   /* Left: title with the stats under it. Right: d-pad. */
-  #info { display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
-  #stats { display:flex; gap:8px; }
-  .stat { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:52px; padding:5px 10px;
+  #info { display:flex; flex-direction:column; align-items:flex-start; gap:calc(var(--u) * 2); }
+  #stats { display:flex; gap:calc(var(--u) * 1.6); }
+  .stat { display:flex; flex-direction:column; align-items:center; gap:calc(var(--u) * 0.6); min-width:0; padding:calc(var(--u) * 1.2) calc(var(--u) * 2);
           background:linear-gradient(180deg,#2a2217,#120e08); border:1px solid var(--gold);
           border-color:var(--gold-hi) var(--gold-lo) var(--gold-lo) var(--gold-hi); border-radius:6px; box-shadow:var(--bevel); }
-  .stat .label { font:600 clamp(9px,2.2vw,12px) Cinzel,Georgia,serif; letter-spacing:0.12em; text-transform:uppercase; color:#b39a5c; }
-  .stat .num { display:inline-block; font:700 clamp(13px,3.2vw,21px) Cinzel,Georgia,serif; color:#f3e9cf; font-variant-numeric:tabular-nums; }
+  .stat .label { font:600 calc(var(--u) * 2.5) Cinzel,Georgia,serif; letter-spacing:0.06em; text-transform:uppercase; color:#b39a5c; }
+  .stat .num { display:inline-block; font:700 calc(var(--u) * 3.8) Cinzel,Georgia,serif; color:#f3e9cf; font-variant-numeric:tabular-nums; }
   .stat.best .num { color:var(--gold-hi); text-shadow:0 0 8px rgba(212,175,55,0.6); }
-  #title { font:700 clamp(16px,4.6vw,32px)/1.3 'Cinzel Decorative',Cinzel,Georgia,serif; letter-spacing:1px; white-space:nowrap;
+  #title { font:700 calc(var(--u) * 5)/1.3 'Cinzel Decorative',Cinzel,Georgia,serif; letter-spacing:1px; white-space:nowrap;
            background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 50%,var(--gold-lo) 100%);
            -webkit-background-clip:text; background-clip:text; color:transparent;
            filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 10px rgba(212,175,55,0.35)); }
   /* D-pad: four buttons in a 3x3 grid. */
-  #dpad { display:grid; grid-template-columns:repeat(3,64px); grid-template-rows:repeat(3,64px); gap:6px; flex-shrink:0; }
-  #dpad button { padding:0; font-size:26px; border-radius:10px; }
+  #dpad { --b:calc(var(--u) * 15.5); display:grid; grid-template-columns:repeat(3,var(--b)); grid-template-rows:repeat(3,var(--b));
+          gap:calc(var(--u) * 1.5); flex-shrink:0; }
+  #dpad button { padding:0; border-radius:10px; display:flex; align-items:center; justify-content:center; }
+  /* Arrows are drawn as CSS triangles (text arrows turn into emoji on iOS). */
+  #dpad i { display:block; width:40%; height:40%; background:currentColor; clip-path:polygon(50% 8%,95% 88%,5% 88%); }
+  #dpad [data-d="down"] i { transform:rotate(180deg); }
+  #dpad [data-d="left"] i { transform:rotate(-90deg); }
+  #dpad [data-d="right"] i { transform:rotate(90deg); }
   #dpad [data-d="up"] { grid-area:1/2; } #dpad [data-d="left"] { grid-area:2/1; }
   #dpad [data-d="right"] { grid-area:2/3; } #dpad [data-d="down"] { grid-area:3/2; }
   /* Start card. */
@@ -70,7 +80,7 @@
   #ready b { color:var(--gold-hi); }
   #startGame { font:700 22px Cinzel,Georgia,serif; padding:12px 32px; }
   /* Settings: button under the stats; panel styled like the start card. */
-  #settingsBtn { position:relative; z-index:3; /* above the start card too */ font-size:12px; padding:5px 10px; }
+  #settingsBtn { position:relative; z-index:3; /* above the start card too */ font-size:calc(var(--u) * 3.2); padding:calc(var(--u) * 1.2) calc(var(--u) * 2.5); }
   #settings { position:fixed; inset:0; z-index:3; background:rgba(8,6,3,0.85); }
   #settings[hidden] { display:none; }
   #settings .card { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(420px,86vw);
@@ -118,8 +128,8 @@
   <button id="settingsBtn">⚙ Settings</button>
   </div>
   <div id="dpad">
-    <button data-d="up">▲</button><button data-d="left">◀</button>
-    <button data-d="right">▶</button><button data-d="down">▼</button>
+    <button data-d="up"><i></i></button><button data-d="left"><i></i></button>
+    <button data-d="right"><i></i></button><button data-d="down"><i></i></button>
   </div>
 </div>
 <div id="pauseHint">tap game screen to pause</div>
@@ -163,11 +173,16 @@ const g = board.getContext('2d');
 const $ = (id) => document.getElementById(id);
 const pauseMenu = $('pauseMenu'), gameOver = $('gameOver');
 // Fit the board in the space above the footer.
+// The footer scales with the board's width, which changes the footer's height and so the space
+// left for the board; a few rounds settle it.
 const fit = () => {
   const play = $('play');
-  const w = play.clientWidth - 12, h = play.clientHeight - 16;
-  CELL = Math.max(10, Math.floor(Math.min(w / COLS, h / ROWS)));
-  board.width = COLS * CELL; board.height = ROWS * CELL;
+  for (let i = 0; i < 4; i++) {
+    const w = innerWidth - 16, h = play.clientHeight - 16;
+    CELL = Math.max(10, Math.floor(Math.min(w / COLS, h / ROWS)));
+    board.width = COLS * CELL; board.height = ROWS * CELL;
+    document.documentElement.style.setProperty('--fw', board.offsetWidth + 'px');
+  }
   if (snake) draw();
 };
 // A quick swell and glow, eased in and out.
