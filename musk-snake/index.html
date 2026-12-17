@@ -96,7 +96,7 @@
   /* Stacked: side by side they're wider than the stats and push the d-pad off screen. */
   #infoBtns { display:flex; flex-direction:column; align-items:flex-start; gap:calc(var(--u) * 1.6); }
   #settingsBtn, #controlToggle { font-size:calc(var(--u) * 3.2); padding:calc(var(--u) * 1.2) calc(var(--u) * 2.5); white-space:nowrap; }
-  #settingsBtn { position:relative; z-index:3; /* above the start card too */ }
+  #startSettings { display:block; margin:12px auto 0; font-size:14px; }
   #settings { position:fixed; inset:0; z-index:3; background:rgba(8,6,3,0.85); }
   #settings[hidden] { display:none; }
   #settings .card { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(420px,86vw);
@@ -177,7 +177,7 @@
   <div id="ready" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,86vw);box-sizing:border-box;padding:20px 24px;font:600 18px/1.45 'Cormorant Garamond',Georgia,serif">
     <h2>How to play</h2>
     <ul style="margin:0 0 14px;padding-left:20px">
-      <li>Steer the snake with the <b>arrow keys</b>, <b>W A S D</b> or the on-screen <b>d-pad</b>.</li>
+      <li>Steer the snake with the <b>arrow keys</b>, <b>W A S D</b> or the on-screen <b>joystick</b> or <b>d-pad</b>.</li>
       <li>Eat the money to grow and score.</li>
       <li>Hitting a wall or yourself ends the game.</li>
     </ul>
@@ -204,6 +204,7 @@
     </div>
     <div style="text-align:center">
       <button id="startGame">Start game</button>
+      <button id="startSettings">⚙ Settings</button>
     </div>
   </div>
 </div>
@@ -346,12 +347,12 @@ document.querySelectorAll('#dpad button').forEach((b) => {
     if (moving && vx * d[0] + vy * d[1] < 0) return; // moving against it: wait
     if (!joyDir || d[0] !== joyDir[0] || d[1] !== joyDir[1]) {
       joyDir = d;
-      // Pushing straight back against travel can't turn, but leaning more than 10% of the radius
+      // Pushing straight back against travel can't turn, but leaning more than 5% of the radius
       // to one side makes a U-turn that way: a turn to that side, then the reverse on the next block.
       const ahead = turns.at(-1) || dir;
       if (d[0] === -ahead.x && d[1] === -ahead.y) {
         const side = d[0] ? rawY : rawX; // offset across the pushed direction
-        if (Math.abs(side) > R * 0.1) turn(d[0] ? [0, Math.sign(side)] : [Math.sign(side), 0]);
+        if (Math.abs(side) > R * 0.05) turn(d[0] ? [0, Math.sign(side)] : [Math.sign(side), 0]);
       }
       turn(d);
     }
@@ -548,7 +549,7 @@ const playing = () => $('start').hidden && gameOver.hidden && !winning && $('set
     e.target.blur(); cs.value = cs.value === 'dpad' ? 'joystick' : 'dpad'; cs.onchange();
   };
 }
-$('settingsBtn').onclick = (e) => { e.target.blur(); pause(); $('settings').hidden = false; };
+$('settingsBtn').onclick = $('startSettings').onclick = (e) => { e.target.blur(); pause(); $('settings').hidden = false; };
 const closeSettings = () => { $('settings').hidden = true; };
 $('settingsClose').onclick = closeSettings;
 function pause() {
