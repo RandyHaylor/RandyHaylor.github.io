@@ -24,7 +24,7 @@
   button:active { border-color:var(--gold-lo) var(--gold-hi) var(--gold-hi) var(--gold-lo); box-shadow:inset 0 2px 4px rgba(0,0,0,0.6), 0 0 0 1px var(--gold-lo); }
   /* Play area: fills the space above the footer; the board is centered in it. */
   #play { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
-  #pauseHint { font:italic 600 14px 'Cormorant Garamond',Georgia,serif; color:#b39a5c; }
+  #pauseHint { text-align:center; padding:0 0 8px; font:italic 600 14px 'Cormorant Garamond',Georgia,serif; color:#b39a5c; }
   #boardWrap { position:relative; }
   #board { display:block; background:#2e2e2e; border:2px solid var(--gold);
            border-color:var(--gold-hi) var(--gold-lo) var(--gold-lo) var(--gold-hi); border-radius:10px; box-shadow:var(--bevel); }
@@ -69,10 +69,31 @@
               text-shadow:0 2px 0 var(--gold-lo); }
   #ready b { color:var(--gold-hi); }
   #startGame { font:700 22px Cinzel,Georgia,serif; padding:12px 32px; }
+  /* Settings: button under the stats; panel styled like the start card. */
+  #settingsBtn { position:relative; z-index:3; /* above the start card too */ font-size:12px; padding:5px 10px; }
+  #settings { position:fixed; inset:0; z-index:3; background:rgba(8,6,3,0.85); }
+  #settings[hidden] { display:none; }
+  #settings .card { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(420px,86vw);
+                    box-sizing:border-box; padding:20px 24px; font:600 18px/1.4 'Cormorant Garamond',Georgia,serif;
+                    background:linear-gradient(180deg,#221b11,#120e08); border:2px solid var(--gold);
+                    border-color:var(--gold-hi) var(--gold-lo) var(--gold-lo) var(--gold-hi); border-radius:10px; box-shadow:var(--bevel); }
+  #settings h2 { margin:0 0 14px; font:700 24px 'Cinzel Decorative',Cinzel,Georgia,serif; color:var(--gold-hi); text-shadow:0 2px 0 var(--gold-lo); }
+  #settings .row { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 14px; }
+  #settings .row.disabled { opacity:0.4; }
+  #settings .note { margin:0 0 14px; font-style:italic; font-size:15px; color:#b39a5c; }
+  #startLevel { font:700 16px Cinzel,Georgia,serif; color:var(--gold-hi); background:#14100a; padding:4px 8px;
+                border:1px solid var(--gold); border-radius:6px; }
+  /* Toggle switch. */
+  .switch { appearance:none; -webkit-appearance:none; flex-shrink:0; width:48px; height:26px; margin:0; border-radius:13px;
+            background:#3a3226; border:1px solid var(--gold-lo); position:relative; cursor:pointer; transition:background .2s; }
+  .switch::after { content:''; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%;
+                   background:linear-gradient(180deg,var(--gold-hi),var(--gold)); box-shadow:0 1px 3px #000; transition:left .2s; }
+  .switch:checked { background:#7a5c12; }
+  .switch:checked::after { left:24px; }
+  .switch:disabled { cursor:default; }
 </style>
 <body>
 <div id="play">
-  <div id="pauseHint">tap game screen to pause</div>
   <div id="boardWrap">
     <canvas id="board"></canvas>
     <div id="quote"></div>
@@ -94,10 +115,26 @@
     <div class="stat"><span class="label">level</span><span id="level" class="num">1</span></div>
     <div class="stat best"><span class="label">top</span><span id="bestScore" class="num">$0m</span></div>
   </div>
+  <button id="settingsBtn">⚙ Settings</button>
   </div>
   <div id="dpad">
     <button data-d="up">▲</button><button data-d="left">◀</button>
     <button data-d="right">▶</button><button data-d="down">▼</button>
+  </div>
+</div>
+<div id="pauseHint">tap game screen to pause</div>
+<div id="settings" hidden>
+  <div class="card">
+    <h2>Settings</h2>
+    <label class="row">Starting level
+      <select id="startLevel"></select>
+    </label>
+    <label class="row" id="beyondRow">
+      <span>Allow speed to increase above maximum</span>
+      <input type="checkbox" id="beyondMax" class="switch">
+    </label>
+    <p class="note">Changes apply when the next game starts.</p>
+    <div style="text-align:center"><button id="settingsClose">Close</button></div>
   </div>
 </div>
 <div id="start" style="position:fixed;inset:0;background:rgba(8,6,3,0.85);z-index:2">
@@ -127,8 +164,8 @@ const $ = (id) => document.getElementById(id);
 const pauseMenu = $('pauseMenu'), gameOver = $('gameOver');
 // Fit the board in the space above the footer.
 const fit = () => {
-  const play = $('play'), hint = $('pauseHint');
-  const w = play.clientWidth - 12, h = play.clientHeight - hint.offsetHeight - 16;
+  const play = $('play');
+  const w = play.clientWidth - 12, h = play.clientHeight - 16;
   CELL = Math.max(10, Math.floor(Math.min(w / COLS, h / ROWS)));
   board.width = COLS * CELL; board.height = ROWS * CELL;
   if (snake) draw();
@@ -141,19 +178,30 @@ const pulse = (el) => el.animate(
   { duration: 600, easing: 'ease-in-out' });
 // Level starts at 1 and goes up one every $10m; each level adds 0.5 blocks per second
 // to the starting speed of 2.5.
-const BASE_SPEED = 2.5, SPEED_PER_LEVEL = 0.5;
+// End game (140 of 150 squares filled = 137 eaten = level 14) runs at 5.625 blocks per second.
+const BASE_SPEED = 2.5, END_SPEED = 5.625, END_LEVEL = 14;
+const SPEED_PER_LEVEL = (END_SPEED - BASE_SPEED) / (END_LEVEL - 1); // ≈ 0.24
 const game = {
   speed: BASE_SPEED, // moves per second
   level: 1,
   setSpeed(s) { this.speed = Math.max(1, s); },
-  setLevel(l) { this.level = l; this.speed = BASE_SPEED + SPEED_PER_LEVEL * (l - 1); },
+  // Speed stops rising at the maximum (the end-game speed, or the starting level's speed if
+  // that's higher) unless "allow above maximum" is on (only possible with a starting level above 1).
+  setLevel(l) {
+    this.level = l;
+    const sp = (n) => BASE_SPEED + SPEED_PER_LEVEL * (n - 1);
+    this.speed = sp(l);
+    if (!(settings.beyondMax && settings.startLevel > 1)) this.speed = Math.min(this.speed, Math.max(END_SPEED, sp(settings.startLevel)));
+  },
 };
+const settings = { startLevel: 1, beyondMax: false };
 window.game = game;
 
 let snake, dir, food, score;
 let prev = [], t = 0; // snake before the last step; slide progress (see step)
 let steps = 0; // steps taken this game; steps + t is how far the head has traveled, in blocks
 const SEG = 24; // painted midsection slices per block
+const FEET_CROP = 0.2; // fraction cut off the top of the feet tile
 let trail = [], lastEdge = null; // painted midsection slices; where the shoulders last painted
 let lastH = 1; // last horizontal direction (1 right, -1 left), for mirroring the bite
 let dead = false; // game over: show the dead face
@@ -176,7 +224,7 @@ const place = () => {
 };
 let bestScore = 0; // best for this page session
 const money = (n) => `$${n}m`;
-const reset = () => { turns.length = 0; snake = [{ x: 4, y: 10 }, { x: 3, y: 10 }, { x: 2, y: 10 }]; dir = { x: 1, y: 0 }; food = place(); score = 0; game.setLevel(1); steps = 0; trail = []; lastEdge = null; eaten = null; lastH = 1; dead = false; prev = snake.map((s) => ({ ...s })); t = 1; };
+const reset = () => { turns.length = 0; snake = [{ x: 4, y: 10 }, { x: 3, y: 10 }, { x: 2, y: 10 }]; dir = { x: 1, y: 0 }; food = place(); score = 0; game.setLevel(settings.startLevel); steps = 0; trail = []; lastEdge = null; eaten = null; lastH = 1; dead = false; prev = snake.map((s) => ({ ...s })); t = 1; };
 reset();
 fit(); addEventListener('resize', fit);
 document.fonts.ready.then(fit); // the pixel font changes the footer's height once it loads
@@ -192,6 +240,11 @@ const turn = (k) => {
 const keys = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
   w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
 addEventListener('keydown', (e) => {
+  // With settings open, Escape or Enter closes them; other keys work the controls as normal.
+  if (!$('settings').hidden) {
+    if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); closeSettings(); }
+    return;
+  }
   // Escape: pause/resume. Enter/Space: start game on the start card, retry on the end pop-up,
   // otherwise pause/resume.
   if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
@@ -264,7 +317,10 @@ function draw() {
     }
     g.rotate(Math.atan2(d.x, -d.y));
     if (mirror) g.scale(-1, 1);
-    g.drawImage(img, -CELL / 2, -CELL / 2, CELL, CELL);
+    // The feet tile has its top FEET_CROP cut off (the painted midsection shows there instead).
+    const crop = img === IMG.body[2] ? FEET_CROP : 0;
+    if (crop) g.drawImage(img, 0, img.height * crop, img.width, img.height * (1 - crop), -CELL / 2, -CELL / 2 + CELL * crop, CELL, CELL * (1 - crop));
+    else g.drawImage(img, -CELL / 2, -CELL / 2, CELL, CELL);
     g.restore();
   };
   const lerp = (a, b) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
@@ -303,7 +359,7 @@ function draw() {
   if (!lastEdge) {
     // New game: fill the straight body between the feet and the shoulders.
     const back = { x: -dir.x, y: -dir.y };
-    for (let s = 0.5; s <= L - 1.5 + 1e-9; s += 1 / SEG) {
+    for (let s = 0.5; s <= L - 1 - (0.5 - FEET_CROP) + 1e-9; s += 1 / SEG) {
       trail.unshift({ x: head.x + back.x * s, y: head.y + back.y * s, a: ang(dir), D: D + 0.5 - s });
     }
   } else {
@@ -318,7 +374,8 @@ function draw() {
   }
   if (!lastEdge) lastEdge = { ...edge, a: ea, D };
   else if (trail.length && trail.at(-1) !== lastEdge.p) { const p = trail.at(-1); lastEdge = { x: p.x, y: p.y, a: p.a, D: p.D, p }; }
-  while (trail.length && trail[0].D <= D - L + 2) trail.shift();
+  // The feet's leading edge is (0.5 - FEET_CROP) blocks ahead of their center.
+  while (trail.length && trail[0].D <= D - L + 1.5 + (0.5 - FEET_CROP)) trail.shift();
   const src = IMG.body[1], sh = 4;
   for (const p of trail) {
     g.save();
@@ -327,17 +384,12 @@ function draw() {
     g.drawImage(src, 0, src.height / 2 - sh / 2, src.width, sh, -CELL / 2, -CELL / SEG, CELL, CELL / SEG * 2 + 1);
     g.restore();
   }
-  // The feet turn smoothly from the way they were moving to the way the body ahead now goes.
-  // On a straight they slide; at a turn they swing a quarter circle around the corner of the block
-  // they're leaving that's on the leading side and the inside of the turn.
-  const fw = sub(snake[L - 2], snake[L - 1]);
-  if (!(tv.x || tv.y) || (tv.x === fw.x && tv.y === fw.y)) tile(IMG.body[2], tp, fw);
-  else {
-    const pivot = { x: tailFrom.x + (tv.x + fw.x) / 2, y: tailFrom.y + (tv.y + fw.y) / 2 };
-    const fa = turnTo(ang(tv), ang(fw), t), th = fa - ang(tv);
-    const rx = tailFrom.x - pivot.x, ry = tailFrom.y - pivot.y, c = Math.cos(th), s = Math.sin(th);
-    tile(IMG.body[2], { x: pivot.x + rx * c - ry * s, y: pivot.y + rx * s + ry * c }, unit(fa));
-  }
+  // Feet: attached to the end of the painted strip, their (cropped) top edge on the last slice
+  // and facing the way it faces, so they follow exactly the path the shoulders painted.
+  if (trail.length) {
+    const p = trail[0], f = unit(p.a), back = 0.5 - FEET_CROP;
+    tile(IMG.body[2], { x: p.x - f.x * back, y: p.y - f.y * back }, f);
+  } else tile(IMG.body[2], tp, sub(snake[L - 2], snake[L - 1]));
   // Biting when the head is within 1.5 blocks of a dollar straight ahead, and while the head is less than halfway into
   // the square of a dollar it just ate (that dollar stays drawn behind the face until then).
   if (eaten && t >= 0.5) eaten = null;
@@ -362,7 +414,21 @@ function draw() {
 
 // Tap the board to pause/resume (only during play, not under the start card or game over).
 let running = false;
-const playing = () => $('start').hidden && gameOver.hidden && !winning;
+const playing = () => $('start').hidden && gameOver.hidden && !winning && $('settings').hidden;
+// Settings panel: opening it pauses the game.
+{
+  const sel = $('startLevel'), sw = $('beyondMax'), row = $('beyondRow');
+  for (let l = 1; l <= 15; l++) sel.add(new Option(l, l));
+  const sync = () => {
+    settings.startLevel = +sel.value;
+    sw.disabled = settings.startLevel === 1; row.classList.toggle('disabled', sw.disabled);
+    settings.beyondMax = sw.checked;
+  };
+  sel.onchange = sync; sw.onchange = sync; sync();
+}
+$('settingsBtn').onclick = (e) => { e.target.blur(); pause(); $('settings').hidden = false; };
+const closeSettings = () => { $('settings').hidden = true; };
+$('settingsClose').onclick = closeSettings;
 function pause() {
   if (!running) return;
   running = false;
