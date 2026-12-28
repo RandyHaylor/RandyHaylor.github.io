@@ -288,7 +288,19 @@ footer a{color:var(--moon)}
   </div>
 </section>
 
-
+<section style="padding-top:0">
+  <div class="wrap">
+    <span class="eyebrow">Encryption specification</span>
+    <h2 style="margin-top:6px">Easy to remember, slow to guess.</h2>
+    <p style="margin-top:10px">Passcodes you can remember and type, protected by a key that takes a lot of computing to work out.</p>
+    <div class="limits">
+      <div class="panel"><h3>Encryption</h3><p>AES-256-GCM, a new random 96-bit nonce for every save, 128-bit authentication tag. <span class="b">Built</span></p></div>
+      <div class="panel"><h3>Key from your passcode</h3><p>Argon2id: 64 MiB of memory, 3 passes, 4 lanes, random salt, 256-bit key, as in <a href="https://datatracker.ietf.org/doc/html/rfc9106#section-4">RFC 9106, section 4</a>. <span class="p">Planned</span> Until then PBKDF2, 600,000 rounds. <span class="b">Built</span></p></div>
+      <div class="panel"><h3>Passcode rules</h3><p>At least 8 characters. <span class="b">Built</span> Three of four kinds of characters, or a phrase of 16 or more. No common passwords, repeats, sequences, keyboard patterns or dates. <span class="p">Planned</span> Checked only on your device, never sent or stored. <span class="b">Built</span></p></div>
+      <div class="panel"><h3>The file</h3><p>Holds the format version, key settings, salt, nonce, encrypted data and tag. The readable part is protected against changes. <span class="p">Planned</span></p></div>
+    </div>
+  </div>
+</section>
 
 <section style="padding-top:0">
   <div class="wrap">
