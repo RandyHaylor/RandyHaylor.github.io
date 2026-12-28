@@ -78,6 +78,26 @@ ol.flow{list-style:none;margin:0;padding:0;display:grid}
 .story2{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;overflow-x:auto}
 .story2 svg{display:block;width:100%;height:auto}
 .story2 svg{min-width:1000px}
+/* Too narrow for the map to be readable: it is shown whole, and opens in a view of
+   its own to look closer. narrowWindow in the script has the same width. */
+.map-zoom-in{display:none}
+@media (max-width:1123px){
+.story2 svg{min-width:0}
+.map-zoom-in:not([hidden]){display:block;margin:12px auto 0}
+.story2:has(>.map-zoom-in:not([hidden]))>svg{cursor:zoom-in}
+}
+.map-zoom-in,.map-bar button{min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--well);color:var(--ink);font:600 1rem var(--body);cursor:pointer;touch-action:manipulation}
+.map-view{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);flex-direction:column}
+.map-view[open]{display:flex}
+.map-view .story2{flex:1;min-height:0;display:flex;margin:0;padding:0;border:0;border-radius:0;background:none;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+/* Only for people who use the keys: opened by a tap, some browsers show it too. */
+.map-view .story2{outline:none}
+.map-view.with-keys .story2:focus-visible{outline:2px solid var(--moon);outline-offset:-2px}
+.map-view .story2 svg{flex:none;margin:auto;min-width:0;cursor:inherit}
+.map-bar{flex:none;display:flex;justify-content:center;gap:8px;padding:6px 8px;border-top:1px solid var(--line);background:var(--surface)}
+.map-bar button{white-space:nowrap}
+.map-bar button[aria-disabled=true]{opacity:.45}
+@media (max-width:360px){.map-bar button{padding:0 10px}}
 .story2 .zn{fill:none;stroke:var(--line);stroke-width:4}
 .story2 .zn.fl{fill:color-mix(in srgb,#f2b632 7%,transparent);stroke:#d99a1c}
 .story2 .zn.np{fill:color-mix(in srgb,var(--seal) 7%,transparent);stroke:var(--seal)}
@@ -211,7 +231,11 @@ footer a{color:var(--moon)}
 <g transform="translate(1058 648)"><circle cx="52" cy="52" r="52" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><g transform="translate(2.08 2.08) scale(0.839)"><path d="M24 30h28a18 18 0 0 1 18 18v40" fill="none" stroke="var(--moon)" stroke-width="7" stroke-linecap="round"/><path d="M24 92h20a26 26 0 0 0 26-26" fill="none" stroke="var(--seal)" stroke-width="7" stroke-linecap="round"/><path d="M60 82l10 14 10-14" fill="var(--ink)"/><circle cx="24" cy="30" r="8" fill="var(--moon)"/><circle cx="24" cy="92" r="8" fill="var(--seal)"/><path d="M84 30h16M92 22v16" stroke="var(--ink)" stroke-width="4"/></g></g><text x="1110" y="774" class="st">Another device newer?</text><text x="1110" y="792" class="ss">newer copy merged in first</text><g transform="translate(1110 644)"><rect x="-38" y="-11" width="76" height="20" rx="10" class="tg b"/><text x="0" y="4" class="tgt b">Built</text></g>
 <path d="M1112 640C1104 470 1110 300 1174 222" class="a g" marker-end="url(#sa)"/><text x="1210" y="470" class="al">restore from Drive</text>
 <g transform="translate(1040 600)"><rect x="0" y="-15" width="299.2" height="28" rx="14" class="eyeb"/><text x="14" y="4" class="eyet">👁 Google: sealed files, never contents</text></g>
-<g class="ban"><rect x="388" y="586" width="226" height="52" rx="12"/><text x="501" y="607">NOTHING LEAVES THIS PHONE</text><text x="501" y="627">UNENCRYPTED 🔒</text></g></svg></div>
+<g class="ban"><rect x="388" y="586" width="226" height="52" rx="12"/><text x="501" y="607">NOTHING LEAVES THIS PHONE</text><text x="501" y="627">UNENCRYPTED 🔒</text></g></svg><button type="button" class="map-zoom-in" hidden>Zoom in</button></div>
+    <dialog class="map-view" aria-labelledby="mpt">
+      <div class="story2" tabindex="0" role="group" aria-labelledby="mpt"></div>
+      <div class="map-bar"><button type="button" data-map="out" aria-label="Zoom out">−</button><button type="button" data-map="in" aria-label="Zoom in">+</button><button type="button" data-map="whole">Whole picture</button><button type="button" data-map="close">Close</button></div>
+    </dialog>
     <div class="who"><b>Who can read your data?</b><ul><li class="y"><i>✓</i>You, in the app</li><li class="n"><i>✗</i>Body Tracker company (no server)</li><li class="n"><i>✗</i>Google</li><li class="n"><i>✗</i>Phone thief</li><li class="n"><i>✗</i>Keylogger</li></ul></div>
   </div>
 </section>
@@ -272,8 +296,8 @@ footer a{color:var(--moon)}
     <div class="limits">
       <div class="panel"><h3>No recovery</h3><p>Forgotten passcode = unreadable data. No escrow exists.</p></div>
       <div class="panel"><h3>Weak passcode</h3><p>Stretching slows guessing; it cannot fix low entropy.</p></div>
-      <div class="panel"><h3>Web delivery</h3><p>Code loads from the site; Google's sign-in script is loaded only when you connect to Drive, or have Drive sync on. Without Drive, the app never contacts Google.</p></div>
-      <div class="panel"><h3>Drive metadata</h3><p>Names, sizes, times visible to Google until planned padding ships.</p></div>
+      <div class="panel"><h3>Web delivery</h3><p>Code loads from the site.</p></div>
+      <div class="panel"><h3>Drive metadata</h3><p>Names, sizes, times visible to Google.</p></div>
     </div>
   </div>
 </section>
@@ -306,6 +330,120 @@ footer a{color:var(--moon)}
     kb.append(b);
   });
 }
+
+// The map in a view of its own: whole at first, then closer. Moving is the browser's
+// own scrolling; zooming changes the width of the drawing, so it stays sharp.
+(() => {
+  const DRAWING_WIDTH = 1400, DRAWING_HEIGHT = 1000;
+  // Of the drawing's own size. READABLE: its smallest text is 12 pixels then.
+  const READABLE = 1.15, LARGEST = 2.3;
+  const narrowWindow = matchMedia('(max-width:1123px)');
+  const place = document.querySelector('.story2'), drawing = place.querySelector('svg');
+  const opener = place.querySelector('.map-zoom-in'), view = document.querySelector('.map-view');
+  const pane = view.querySelector('.story2'), buttons = {};
+  for (const b of view.querySelectorAll('[data-map]')) buttons[b.dataset.map] = b;
+  if (!view.showModal) return;
+  opener.hidden = false;
+  let size = 0, isWhole = true, openerTop = 0;
+
+  const findWholeSize = () => Math.min(pane.clientWidth / DRAWING_WIDTH, pane.clientHeight / DRAWING_HEIGHT, LARGEST);
+  // x, y: the place on the screen that stays where it is; else the middle.
+  function zoomTo(wantedSize, x, y) {
+    const box = pane.getBoundingClientRect(), before = drawing.getBoundingClientRect(), wholeSize = findWholeSize();
+    x ??= box.left + box.width / 2; y ??= box.top + box.height / 2;
+    size = Math.min(LARGEST, Math.max(wholeSize, wantedSize));
+    isWhole = size <= wholeSize * 1.001;
+    drawing.style.width = size * DRAWING_WIDTH + 'px';
+    const after = drawing.getBoundingClientRect();
+    pane.scrollLeft += after.left + (x - before.left) / before.width * after.width - x;
+    pane.scrollTop += after.top + (y - before.top) / before.height * after.height - y;
+    buttons.out.setAttribute('aria-disabled', isWhole); buttons.whole.setAttribute('aria-disabled', isWhole);
+    buttons.in.setAttribute('aria-disabled', size >= LARGEST);
+  }
+  // Two steps from the whole picture to readable text.
+  const findStep = () => Math.max(1.4, Math.sqrt(READABLE / findWholeSize()));
+  const actions = {
+    in: () => zoomTo(size * findStep()), out: () => zoomTo(size / findStep()),
+    whole: () => zoomTo(0), close: () => view.close()
+  };
+  for (const name in buttons) buttons[name].addEventListener('click', actions[name]);
+
+  function openView() {
+    if (view.open || !narrowWindow.matches) return;
+    openerTop = opener.getBoundingClientRect().top;
+    place.style.minHeight = place.offsetHeight + 'px';
+    pane.append(drawing);
+    document.documentElement.style.overflow = 'hidden';
+    view.showModal(); pane.focus({ preventScroll: true });
+    actions.whole();
+  }
+  opener.addEventListener('click', openView);
+  place.addEventListener('click', e => { if (drawing.contains(e.target)) openView(); });
+  view.addEventListener('close', () => {
+    drawing.style.width = ''; place.prepend(drawing); place.style.minHeight = '';
+    document.documentElement.style.overflow = '';
+    // Back where it was, also if the phone was turned meanwhile.
+    scrollBy({ top: opener.getBoundingClientRect().top - openerTop, behavior: 'instant' });
+    opener.focus({ preventScroll: true });
+  });
+  new ResizeObserver(() => { if (view.open) zoomTo(isWhole ? 0 : size); }).observe(pane);
+
+  view.addEventListener('pointerdown', () => view.classList.remove('with-keys'));
+  view.addEventListener('keydown', e => {
+    view.classList.add('with-keys');
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const [right, down] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key] || [0, 0];
+    const action = { '+': 'in', '=': 'in', '-': 'out', 0: 'whole' }[e.key];
+    if (action) actions[action](); else if (right || down) pane.scrollBy(right * 80, down * 80); else return;
+    e.preventDefault();
+  });
+  pane.addEventListener('wheel', e => {
+    if (!e.ctrlKey) return;
+    e.preventDefault(); zoomTo(size * Math.exp(-e.deltaY / 200), e.clientX, e.clientY);
+  }, { passive: false });
+
+  // Mouse: drag to move.
+  let drag = null, wasDragged = false;
+  pane.addEventListener('pointerdown', e => {
+    wasDragged = false;
+    if (e.pointerType === 'mouse' && e.button === 0) drag = { x: e.clientX, y: e.clientY, left: pane.scrollLeft, top: pane.scrollTop };
+  });
+  pane.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!e.buttons) { drag = null; return; }
+    if (!wasDragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+    if (!wasDragged) { wasDragged = true; pane.setPointerCapture(e.pointerId); }
+    pane.scrollTo(drag.left + drag.x - e.clientX, drag.top + drag.y - e.clientY);
+  });
+  pane.addEventListener('pointerup', () => { drag = null; });
+
+  // Double tap and double click: closer, with that place in the middle, or whole again.
+  let lastTap = null;
+  pane.addEventListener('click', e => {
+    if (wasDragged) return;
+    const isSecond = lastTap && e.timeStamp - lastTap.timeStamp < 350 && Math.hypot(e.clientX - lastTap.clientX, e.clientY - lastTap.clientY) < 30;
+    lastTap = isSecond ? null : e;
+    if (!isSecond) return;
+    const box = pane.getBoundingClientRect();
+    zoomTo(isWhole ? READABLE : 0, e.clientX, e.clientY);
+    pane.scrollBy(e.clientX - box.left - box.width / 2, e.clientY - box.top - box.height / 2);
+  });
+
+  // Two fingers.
+  let pinch = null;
+  const readFingers = ({ touches: [a, b] }) => ({ distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
+  pane.addEventListener('touchstart', e => { pinch = e.touches.length === 2 ? { ...readFingers(e), size } : null; if (pinch && e.cancelable) e.preventDefault(); }, { passive: false });
+  pane.addEventListener('touchmove', e => {
+    if (!pinch || e.touches.length !== 2) return;
+    if (e.cancelable) e.preventDefault();
+    const now = readFingers(e);
+    pane.scrollBy(pinch.x - now.x, pinch.y - now.y); pinch.x = now.x; pinch.y = now.y;
+    zoomTo(pinch.size * now.distance / pinch.distance, now.x, now.y);
+  }, { passive: false });
+  pane.addEventListener('touchend', () => { pinch = null; });
+  // iPhone's own zooming of the page.
+  view.addEventListener('gesturestart', e => e.preventDefault());
+})();
 </script>
 </body>
 </html>
