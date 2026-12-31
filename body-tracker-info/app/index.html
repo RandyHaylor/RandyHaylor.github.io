@@ -9,12 +9,35 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4f3f8,#0c0b14);--surface:light-dark(#fff,#15131f);--ink:light-dark(#16141f,#ece9f7);--muted:light-dark(#5a566b,#a39fb8);--line:light-dark(#dcd9e6,#2a2638);--moon:light-dark(#6a4fc4,#b9a6ff)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;display:grid;place-items:center;padding:40px 16px}
-main{width:min(640px,100%);display:grid;gap:18px}
+main{width:min(1040px,100%);display:grid;gap:18px}
 .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted)}
 h1{font-family:"Space Grotesk",sans-serif;font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;margin:0}
 p{margin:0;color:var(--muted)}p b{color:var(--ink)}
-.mail{display:grid;gap:6px;padding:22px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
-.mail a{font:700 1.4rem "Space Grotesk",sans-serif;color:var(--moon);overflow-wrap:anywhere}
+.card{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding:22px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.card p{max-width:58ch}
+.open{font:700 1.1rem "Space Grotesk",sans-serif;background:#6a4fc4;color:#fff;text-decoration:none;padding:14px 22px;border-radius:14px;white-space:nowrap}
+.open:focus-visible,.zoom:focus-visible,.seg button:focus-visible{outline:2px solid var(--moon);outline-offset:3px}
+h2{font-family:"Space Grotesk",sans-serif;font-size:1.7rem;line-height:1.15;margin:0}
+section{display:grid;gap:18px;margin-top:22px}
+.shot{margin:0;display:grid;gap:10px;align-content:start}
+.shot img{display:block;width:100%;height:auto;border-radius:26px;border:7px solid #1d1a2a;background:#121117}
+.shot figcaption{font-size:.88rem;line-height:1.4;color:var(--muted);text-align:center}
+.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:26px}
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:28px 20px}
+.taps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 44px}
+.taps li{position:relative}
+.taps li+li::before{content:"→";position:absolute;left:-36px;top:42%;font-size:1.8rem;line-height:1;color:var(--moon)}
+.taps .shot figcaption{font-size:1rem}.taps .shot b{display:block;color:var(--ink);font-family:"Space Grotesk",sans-serif;font-size:1.15rem}
+.frame{position:relative}
+.tap{position:absolute;width:17%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #ffb020;background:rgba(255,176,32,.1);box-shadow:0 0 0 7px rgba(255,176,32,.22);pointer-events:none}
+.tap::after{content:attr(data-n);position:absolute;right:-12px;top:-14px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffb020;color:#1d1400;font:700 .9rem "IBM Plex Sans",sans-serif}
+.modebar{display:flex;align-items:center;gap:10px;position:sticky;top:72px;z-index:5;justify-self:start;padding:6px 6px 6px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.seg{display:inline-flex;gap:2px}.seg button{font:600 13px "IBM Plex Sans",system-ui,sans-serif;border:0;background:none;color:var(--muted);padding:6px 14px;border-radius:9px;cursor:pointer;min-height:36px}.seg button[aria-pressed=true]{background:#6a4fc4;color:#fff}
+dialog{border:0;padding:0;background:none;max-width:none;max-height:none;margin:auto}dialog::backdrop{background:rgba(5,4,12,.86)}
+dialog img{display:block;height:min(88vh,860px);width:auto;max-width:94vw;object-fit:contain;border-radius:26px}
+dialog button{display:block;margin:12px auto 0;font:600 15px "IBM Plex Sans",sans-serif;padding:10px 22px;border-radius:12px;border:1px solid #6a4fc4;background:#15131f;color:#ece9f7;cursor:pointer}
+small{color:var(--muted);font-size:.85rem}
+@media (max-width:760px){.screens{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.taps{grid-template-columns:minmax(0,300px);justify-content:center;gap:52px}.taps li+li::before{content:"↓";left:50%;top:-44px;transform:translateX(-50%)}.modebar{top:112px}}
 </style>
 <style id="btnav-css">.btnav{position:fixed;top:0;left:0;right:0;box-sizing:border-box;z-index:50;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(16px,4vw);background:light-dark(rgba(255,255,255,.92),rgba(20,18,30,.92));backdrop-filter:blur(8px);border-bottom:1px solid light-dark(#dcd9e6,#2a2638);font:500 15px "IBM Plex Sans",system-ui,sans-serif;color-scheme:light dark}.btnav a{color:light-dark(#16141f,#ece9f7);text-decoration:none;padding:8px 12px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center}.btnav .brand{font-weight:700;padding-left:0}.btnav .links{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}.btnav .links a:hover{background:light-dark(#efedf6,#1d1a2a)}.btnav a[aria-current=page]{background:#6a4fc4;color:#fff}.btnav a:focus-visible{outline:2px solid #6a4fc4;outline-offset:2px}body{margin-top:64px!important}html{scroll-padding-top:72px}@media(max-width:600px){.btnav{gap:4px;padding:6px 12px}.btnav .links{margin-left:0}body{margin-top:104px!important}}</style>
 </head>
@@ -25,12 +48,50 @@ p{margin:0;color:var(--muted)}p b{color:var(--ink)}
 <main>
   <span class="eyebrow">Body Tracker · in development</span>
   <h1>The App</h1>
-  <p>Try the live app here to test it out.</p>
-  <div class="mail">
-    <span class="eyebrow">Live test version</span>
-    <a href="https://randyhaylor.github.io/body-tracker/">Open the app →</a>
+  <div class="card">
+    <p><b>Try it now.</b> It runs in your browser, and what you enter is encrypted on your device. It is still under active development and only live for test use.</p>
+    <a class="open" href="https://randyhaylor.github.io/body-tracker/">Open the live app →</a>
   </div>
-  <p><b>Note:</b> it is still under active development and only live for test use.</p>
+  <div class="modebar"><span class="eyebrow">Pictures</span><div class="seg" role="group" aria-label="Screenshot theme"><button type="button" data-mode="dark" aria-pressed="true">Dark</button><button type="button" data-mode="light" aria-pressed="false">Light</button></div></div>
+
+  <section aria-labelledby="two-taps">
+    <h2 id="two-taps">On your period? Log flow in two taps.</h2>
+    <p>Once you track your cycle, the app opens on your calendar after you log in. From there it is one tap on Log Flow and one on how heavy it is. There is no Save button to look for.</p>
+    <ol class="taps">
+      <li><figure class="shot"><div class="frame"><img src="screens/two-taps-1-dark.webp" data-light="screens/two-taps-1-light.webp" data-dark="screens/two-taps-1-dark.webp" width="360" height="760" alt="Cycle calendar on day 3 of a period, with a large Log Flow button."><span class="tap" data-n="1" style="left:60%;top:78.3%" aria-hidden="true"></span></div><figcaption><b>Tap 1: Log Flow</b>The app opens here.</figcaption></figure></li>
+      <li><figure class="shot"><div class="frame"><img src="screens/two-taps-2-dark.webp" data-light="screens/two-taps-2-light.webp" data-dark="screens/two-taps-2-dark.webp" width="360" height="760" alt="Flow entry with the buttons Light, Medium and Heavy; Medium is tapped."><span class="tap" data-n="2" style="left:50%;top:84.9%" aria-hidden="true"></span></div><figcaption><b>Tap 2: how heavy</b>Light, Medium or Heavy.</figcaption></figure></li>
+      <li><figure class="shot"><div class="frame"><img src="screens/two-taps-3-dark.webp" data-light="screens/two-taps-3-light.webp" data-dark="screens/two-taps-3-dark.webp" width="360" height="760" alt="The calendar again, now with today, December 19, filled in as a period day."></div><figcaption><b>Done</b>Saved, and today is part of your period.</figcaption></figure></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="main-screens">
+    <h2 id="main-screens">The main screens</h2>
+    <div class="screens"><figure class="shot"><button type="button" class="zoom"><img src="screens/start-dark.webp" data-light="screens/start-light.webp" data-dark="screens/start-dark.webp" width="360" height="760" loading="lazy" alt="Start screen with the app name and a round Get Tracking button."></button><figcaption>The first screen</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/passcode-dark.webp" data-light="screens/passcode-light.webp" data-dark="screens/passcode-dark.webp" width="360" height="760" loading="lazy" alt="Create your passcode: a warning that it can never be recovered, two fields, and the rules."></button><figcaption>Create your passcode</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/login-dark.webp" data-light="screens/login-light.webp" data-dark="screens/login-dark.webp" width="360" height="760" loading="lazy" alt="Log in screen with a hidden passcode and the app’s own on-screen keyboard."></button><figcaption>Log in, on the app’s own keyboard</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/home-dark.webp" data-light="screens/home-light.webp" data-dark="screens/home-dark.webp" width="360" height="760" loading="lazy" alt="Home screen with bubbles for Migraine, Mood, Stomach Ache and Back Pain, and the cycle panel showing day 3."></button><figcaption>Home: everything you track</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/new-entry-dark.webp" data-light="screens/new-entry-light.webp" data-dark="screens/new-entry-dark.webp" width="360" height="760" loading="lazy" alt="New Migraine entry with a time range, a pain level from the number dial and a notes field."></button><figcaption>New entry: how bad, how long, and notes</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/my-entries-dark.webp" data-light="screens/my-entries-light.webp" data-dark="screens/my-entries-dark.webp" width="360" height="760" loading="lazy" alt="List of entries with date, topic and level."></button><figcaption>My Entries: all of them, by date</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/templates-dark.webp" data-light="screens/templates-light.webp" data-dark="screens/templates-dark.webp" width="360" height="760" loading="lazy" alt="List of topic templates: Migraine, Mood, Stomach Ache and more."></button><figcaption>Start a topic from a template</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/new-topic-dark.webp" data-light="screens/new-topic-light.webp" data-dark="screens/new-topic-dark.webp" width="360" height="760" loading="lazy" alt="Topic setup with a name, a time range and a color."></button><figcaption>Or set up your own</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/reports-dark.webp" data-light="screens/reports-light.webp" data-dark="screens/reports-dark.webp" width="360" height="760" loading="lazy" alt="A line graph of Mood and Back Pain over three months."></button><figcaption>Reports and graphs</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/doctor-report-dark.webp" data-light="screens/doctor-report-light.webp" data-dark="screens/doctor-report-dark.webp" width="360" height="760" loading="lazy" alt="Doctor report form with dates and a switch for each thing to include."></button><figcaption>Doctor report: choose what goes in</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/export-dark.webp" data-light="screens/export-light.webp" data-dark="screens/export-dark.webp" width="360" height="760" loading="lazy" alt="Export screen with Google Drive sync, the encrypted data file and the CSV table."></button><figcaption>Export: always encrypted</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/settings-dark.webp" data-light="screens/settings-light.webp" data-dark="screens/settings-dark.webp" width="360" height="760" loading="lazy" alt="App settings with the lock time, temperature unit and keyboard settings."></button><figcaption>App settings</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/menu-dark.webp" data-light="screens/menu-light.webp" data-dark="screens/menu-dark.webp" width="360" height="760" loading="lazy" alt="Menu with topics, entries, data and app settings."></button><figcaption>The menu</figcaption></figure></div>
+  </section>
+
+  <section aria-labelledby="cycle-screens">
+    <h2 id="cycle-screens">The cycle screens</h2>
+    <div class="screens"><figure class="shot"><button type="button" class="zoom"><img src="screens/calendar-dark.webp" data-light="screens/calendar-light.webp" data-dark="screens/calendar-dark.webp" width="360" height="760" loading="lazy" alt="December calendar with the logged period in solid red, estimated phases in lighter colors, and a legend."></button><figcaption>Calendar: what you logged, and what is estimated</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/two-taps-2-dark.webp" data-light="screens/two-taps-2-light.webp" data-dark="screens/two-taps-2-dark.webp" width="360" height="760" loading="lazy" alt="Flow entry for today with the buttons Light, Medium and Heavy."></button><figcaption>Log Flow</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/more-symptoms-dark.webp" data-light="screens/more-symptoms-light.webp" data-dark="screens/more-symptoms-dark.webp" width="360" height="760" loading="lazy" alt="A grid of symptoms to log, such as cramps, headache and bloating."></button><figcaption>Log something else</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/symptom-dark.webp" data-light="screens/symptom-light.webp" data-dark="screens/symptom-dark.webp" width="360" height="760" loading="lazy" alt="Headache entry with severity 6 of 10 and a typed note."></button><figcaption>A symptom, with a note</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/period-days-dark.webp" data-light="screens/period-days-light.webp" data-dark="screens/period-days-dark.webp" width="360" height="760" loading="lazy" alt="Calendar for marking period days, with a large button for today."></button><figcaption>Mark period days on the calendar</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/overview-dark.webp" data-light="screens/overview-light.webp" data-dark="screens/overview-dark.webp" width="360" height="760" loading="lazy" alt="Overview that counts each symptom across finished cycles, with a tab for each phase."></button><figcaption>Overview: what tends to happen when</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/entries-dark.webp" data-light="screens/entries-light.webp" data-dark="screens/entries-dark.webp" width="360" height="760" loading="lazy" alt="List of everything logged, grouped by day."></button><figcaption>Entries: day by day</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/cycle-setup-dark.webp" data-light="screens/cycle-setup-light.webp" data-dark="screens/cycle-setup-dark.webp" width="360" height="760" loading="lazy" alt="Setup step for tapping the days of the last period on a calendar."></button><figcaption>Setup: tap your last period</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/cycle-settings-dark.webp" data-light="screens/cycle-settings-light.webp" data-dark="screens/cycle-settings-dark.webp" width="360" height="760" loading="lazy" alt="Cycle settings with the usual lengths and whether the app opens on the calendar."></button><figcaption>Cycle settings</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/cycle-colors-dark.webp" data-light="screens/cycle-colors-light.webp" data-dark="screens/cycle-colors-dark.webp" width="360" height="760" loading="lazy" alt="Cycle settings with a color for each phase and own words for period and spotting."></button><figcaption>Your own colors and words</figcaption></figure><figure class="shot"><button type="button" class="zoom"><img src="screens/not-having-dark.webp" data-light="screens/not-having-light.webp" data-dark="screens/not-having-dark.webp" width="360" height="760" loading="lazy" alt="Screen for a time without periods, with a start and an open end."></button><figcaption>A time without periods</figcaption></figure></div>
+  </section>
+  <small>The screens show made-up data. Tap a picture to see it larger.</small>
+  <dialog aria-label="Larger picture"><img alt=""><button type="button">Close</button></dialog>
 </main>
+<script>
+{
+  const modeButtons = document.querySelectorAll('.seg button')
+  modeButtons.forEach((oneButton) => oneButton.addEventListener('click', () => {
+    document.querySelectorAll('img[data-dark]').forEach((oneImage) => { oneImage.src = oneImage.dataset[oneButton.dataset.mode] })
+    modeButtons.forEach((otherButton) => otherButton.setAttribute('aria-pressed', String(otherButton === oneButton)))
+  }))
+  const dialog = document.querySelector('dialog')
+  document.querySelectorAll('.zoom').forEach((oneButton) => oneButton.addEventListener('click', () => {
+    const largeImage = dialog.querySelector('img')
+    largeImage.src = oneButton.firstElementChild.src
+    largeImage.alt = oneButton.firstElementChild.alt
+    dialog.showModal()
+  }))
+  dialog.addEventListener('click', () => dialog.close())
+}
+</script>
 </body>
 </html>
