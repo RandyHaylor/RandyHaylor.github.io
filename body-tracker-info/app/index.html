@@ -36,6 +36,12 @@ section{display:grid;gap:18px;margin-top:22px}
 dialog{border:0;padding:0;background:none;max-width:none;max-height:none;margin:auto}dialog::backdrop{background:rgba(5,4,12,.86)}
 dialog img{display:block;height:min(88vh,860px);width:auto;max-width:94vw;object-fit:contain;border-radius:26px}
 dialog button{display:block;margin:12px auto 0;font:600 15px "IBM Plex Sans",sans-serif;padding:10px 22px;border-radius:12px;border:1px solid #6a4fc4;background:#15131f;color:#ece9f7;cursor:pointer}
+.words{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px 40px;align-items:center;padding:28px;border-radius:24px;background:var(--surface);border:2px solid var(--moon)}
+.words .say{display:grid;gap:14px}.words h2{font-family:"Space Grotesk",sans-serif;font-size:clamp(1.6rem,3.6vw,2.2rem);line-height:1.12;margin:0}
+.words ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.words li{color:var(--muted);padding-left:26px;position:relative}.words li::before{content:"✓";position:absolute;left:0;color:var(--moon);font-weight:700}.words li b,.words p b{color:var(--ink)}
+.words .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.words .shot{width:100%;margin:0}.words .shot img{border-width:7px;border-radius:26px}
+.words .shot figcaption{font-size:.95rem}.words small{color:var(--muted)}
+@media (max-width:760px){.words{grid-template-columns:minmax(0,1fr);padding:20px 16px}}
 small{color:var(--muted);font-size:.85rem}
 @media (max-width:760px){.screens{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.taps{grid-template-columns:minmax(0,300px);justify-content:center;gap:52px}.taps li+li::before{content:"↓";left:50%;top:-44px;transform:translateX(-50%)}.modebar{top:112px}}
 </style>
@@ -62,6 +68,20 @@ small{color:var(--muted);font-size:.85rem}
       <li><figure class="shot"><div class="frame"><img src="screens/two-taps-2-dark.webp" data-light="screens/two-taps-2-light.webp" data-dark="screens/two-taps-2-dark.webp" width="360" height="760" alt="Flow entry with the buttons Light, Medium and Heavy; Medium is tapped."><span class="tap" data-n="2" style="left:50%;top:84.9%" aria-hidden="true"></span></div><figcaption><b>Tap 2: how heavy</b>Light, Medium or Heavy.</figcaption></figure></li>
       <li><figure class="shot"><div class="frame"><img src="screens/two-taps-3-dark.webp" data-light="screens/two-taps-3-light.webp" data-dark="screens/two-taps-3-dark.webp" width="360" height="760" alt="The calendar again, now with today, December 19, filled in as a period day."></div><figcaption><b>Done</b>Saved, and today is part of your period.</figcaption></figure></li>
     </ol>
+  </section>
+
+  <section class="words" aria-labelledby="own-words">
+    <div class="say">
+      <span class="eyebrow">Privacy on your screen</span>
+      <h2 id="own-words">Only you know what it says.</h2>
+      <p>Choose your own words and colors for your cycle. Log <b>Steps</b> instead of <b>Flow</b>, and make your period blue. Someone who glances at your phone sees what looks like a hiking log.</p>
+      <ul>
+        <li><b>It works the same.</b> Same calendar, same estimates, same two taps.</li>
+        <li><b>Doctor reports are unaffected.</b> They keep the normal words, unless you choose to use one of yours.</li>
+      </ul>
+      <small>You set this in Cycle settings, where the normal words still show.</small>
+    </div>
+    <div class="pair"><figure class="shot"><img src="screens/words-normal-dark.webp" data-light="screens/words-normal-light.webp" data-dark="screens/words-normal-dark.webp" width="360" height="760" alt="Cycle calendar with the normal words: Period days, Spotting days and Log Flow, with the period in red."><figcaption>Normal words</figcaption></figure><figure class="shot"><img src="screens/words-own-dark.webp" data-light="screens/words-own-light.webp" data-dark="screens/words-own-dark.webp" width="360" height="760" alt="The same calendar with own words and colors: Hike days, Stroll days and Log Steps, with the same days in blue."><figcaption>Your words and colors</figcaption></figure></div>
   </section>
 
   <section aria-labelledby="main-screens">

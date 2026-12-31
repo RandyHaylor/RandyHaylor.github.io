@@ -309,7 +309,7 @@ footer a{color:var(--moon)}
       <div class="panel"><h3>No recovery</h3><p>Forgotten passcode = unreadable data. No escrow exists.</p></div>
       <div class="panel"><h3>Weak passcode</h3><p>Stretching slows guessing; it cannot fix low entropy.</p></div>
       <div class="panel"><h3>Web delivery</h3><p>Code loads from the site.</p></div>
-      <div class="panel"><h3>Drive metadata</h3><p>Names, sizes, times visible to Google.</p></div><div class="panel"><h3>Exported reports</h3><p>PDF and zip files use AES-256, but those formats make guessing a password much faster than Argon2id does. Give an exported file a long password that is hard to guess.</p></div><div class="panel"><h3>Wrong passcodes</h3><p>Ten wrong tries in a row erase the data on the device. Restarting the app starts the count again, so this stops someone trying by hand, not someone who copies the encrypted data.</p></div>
+      <div class="panel"><h3>Drive metadata</h3><p>Names, sizes, times visible to Google.</p></div><div class="panel"><h3>Exported reports</h3><p>PDF and zip files use AES-256, but those formats make guessing a password much faster than Argon2id does. So the app asks for at least 15 characters, refuses common passwords and patterns, and can generate one for you.</p></div><div class="panel"><h3>Wrong passcodes</h3><p>Ten wrong tries in a row erase the data on the device. Restarting the app starts the count again, so this stops someone trying by hand, not someone who copies the encrypted data.</p></div>
     </div>
   </div>
 </section>
